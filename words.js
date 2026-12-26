@@ -1677,26 +1677,26 @@ const words = [
   4,
   "Excel formulas",
   "A cell address combines column letter and row number. A colon selects an inclusive range.",
-  "=SUM(A1 — A3):Formula adding values 2, 4, 6 in A1 to A3 to give 12. =AVERAGE(A1 — A3):Formula returning 4 as the arithmetic mean of 2, 4, 6.",
+  "=SUM(A1:A3) — Formula adding values 2, 4, 6 in A1 to A3 to give 12. =AVERAGE(A1:A3) — Formula returning 4 as the arithmetic mean of 2, 4, 6.",
   "Start the formula with an equals sign.",
   "ఎక్సెల్ సూత్రాలు",
   "एक्सेल सूत्र",
   [
    [
-    "A3):Formula adding values 2, 4, 6 in A1 to A3 to give 12 — which option fits?",
-    "=SUM(A1",
-    "=AVERAGE(A1",
+    "Formula adding values 2, 4, 6 in A1 to A3 to give 12 — which option fits?",
+    "=SUM(A1:A3)",
+    "=AVERAGE(A1:A3)",
     "=MIN(A1:A3)",
     "=MAX(A1:A3)",
-    "=SUM(A1 — A3):Formula adding values 2, 4, 6 in A1 to A3 to give 12. Compare with =AVERAGE(A1 — A3):Formula returning 4 as the arithmetic mean of 2, 4, 6."
+    "=SUM(A1:A3) — Formula adding values 2, 4, 6 in A1 to A3 to give 12. Compare with =AVERAGE(A1:A3) — Formula returning 4 as the arithmetic mean of 2, 4, 6."
    ],
    [
-    "A3):Formula returning 4 as the arithmetic mean of 2, 4, 6 — which option fits?",
-    "=AVERAGE(A1",
-    "=SUM(A1",
+    "Formula returning 4 as the arithmetic mean of 2, 4, 6 — which option fits?",
+    "=AVERAGE(A1:A3)",
+    "=SUM(A1:A3)",
     "=MIN(A1:A3)",
     "=MAX(A1:A3)",
-    "=AVERAGE(A1 — A3):Formula returning 4 as the arithmetic mean of 2, 4, 6. Start the formula with an equals sign."
+    "=AVERAGE(A1:A3) — Formula returning 4 as the arithmetic mean of 2, 4, 6. Start the formula with an equals sign."
    ]
   ]
  ],
