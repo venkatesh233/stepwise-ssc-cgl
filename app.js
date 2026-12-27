@@ -89,7 +89,7 @@ function search(){return '<h1>Search</h1><input aria-label="Search" id=query sty
 function findLessons(v){$('matches').innerHTML=cards(ids.filter(i=>JSON.stringify(lessons[i]).toLowerCase().includes(v.toLowerCase())).map(row))}
 function toggle(k,i){D[k]=D[k].includes(i)?D[k].filter(x=>x!=i):[...D[k],i];save();render()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='Stepwise-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!valid(x)||x.version!==1||Object.keys(D).some(k=>!(k in x)&&!['dark','target','level'].includes(k))||!Array.isArray(x.tests)||!lessons[x.last]||JSON.stringify({...x,notes:null}).match(/[<>]|__proto__/)||!x.log.every(r=>lookup(r.key)))throw Error();if(confirm('Replace this browser’s study data with the backup?')){D=x;save();render()}}catch{alert('Incompatible backup. Use a Stepwise JSON file.')}} 
+async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!valid(x)||x.version!==1||['version','last','goal','hours','lang','sub','local','notes','marks','scores','due','log','tests','typing','time','reviews','rest','pref','size'].some(k=>!(k in x))||!Array.isArray(x.tests)||!lessons[x.last]||JSON.stringify({...x,notes:null}).match(/[<>]|__proto__/)||!x.log.every(r=>lookup(r.key)))throw Error();if(confirm('Replace this browser’s study data with the backup?')){D=x;save();render()}}catch{alert('Incompatible backup. Use a Stepwise JSON file.')}} 
 function valid(x){
 let int=Number.isInteger,id=i=>int(i)&&i>=0&&i<lessons.length,nums=a=>Array.isArray(a)&&a.every(int),str=v=>typeof v=='string',obj=v=>v&&typeof v==='object'&&!Array.isArray(v)
 return obj(x)&&id(x.last)&&int(x.lang)&&int(x.goal)&&int(x.size)&&int(x.hours)&&nums(x.rest)&&nums(x.pref)&&x.pref.every(i=>i>=0&&i<8)&&['notes','local','sub','marks','scores','due','time'].every(k=>obj(x[k]))&&Object.values(x.notes).every(str)&&Object.values(x.scores).every(Number.isFinite)&&Object.values(x.due).every(y=>int(y.level)&&Number.isFinite(y.at))&&Array.isArray(x.typing)&&Array.isArray(x.reviews)&&Array.isArray(x.log)&&x.log.every(r=>id(r.i)&&Number.isFinite(r.sec))&&Array.isArray(x.tests)&&x.tests.every(t=>str(t.name)&&str(t.date)&&['correct','total','score','comp'].every(k=>Number.isFinite(t[k])))}
@@ -1382,6 +1382,7678 @@ function courseChapter(c){
  }).join('')+'<small>Priority only filters the list. Clear the filter to see every lesson.</small><h2 id="endClass" style="scroll-margin-top:90px">3 · Review and test yourself</h2>'+chapterExam(c)+mathActions(-1-c.idx)+'<div class="row">'+courseNav()+(after?mathButton('Next chapter · '+esc(after.title),-1-after.idx,'primary'):paperJump())+'</div>'
 }
 
+// YouTube listing dates. 0 English, 1 Telugu, 2 Hindi or bilingual, 3 unconfirmed.
+const recentSources={
+ "Ase66Bko1PM": [
+  "2026-04-11",
+  "Vidyagram",
+  "Surds and Indices / घातांक एवं करणी | Class 13 | Daftar Series for SSC CGL 2026 | Aditya Ranjan Sir"
+ ],
+ "2h_HNlcmkJM": [
+  "2026-07-02",
+  "PARMAR RAILWAY",
+  "SURDS AND INDICES (घातांक और करणी) | MATHS | RAILWAY PYQ SERIES BY BHUTESH SIR"
+ ],
+ "jdwpG_7QN2Q": [
+  "2026-05-27",
+  "Adda247 SSC Exams",
+  "SSC CGL 2026 | SSC CGL Maths Classes | Surds and Indices One Shot | Day 4 | Maths By Pushpendra Sir"
+ ],
+ "rtT_Jj3LcZ8": [
+  "2026-02-02",
+  "SSC Testbook",
+  "SSC Foundation 2026 | SSC Maths Foundation | Simplification for SSC Exams | Maths by Akshay Awasthi"
+ ],
+ "xCmXeF0yQ2Y": [
+  "2026-06-04",
+  "Parcham Classes",
+  "Simplification Short Tricks Explained | VBODMAS, Surds & More | SSC CGL 2026"
+ ],
+ "vHC5OkvmPgI": [
+  "2026-04-13",
+  "Vidyagram",
+  "Ratio / अनुपात | Class 14 | Daftar Series for SSC CGL 2026 | Maths By Aditya Ranjan Sir 🔥"
+ ],
+ "CWho6v0rTT8": [
+  "2026-04-15",
+  "Vidyagram",
+  "Ratio / अनुपात | Class 15 | Daftar Series for SSC CGL 2026 | Maths By Aditya Ranjan Sir 🔥"
+ ],
+ "hNyBe8qTcZI": [
+  "2026-10-30",
+  "Adda247 SSC Exams",
+  "Complete Ratio and Proportion | Maths Ratio & Proportion All Types Concepts for CGL, CHSL, CPO Exams"
+ ],
+ "GwPnGTU0sHc": [
+  "2026-05-29",
+  "Maths Mania",
+  "Ratio and Proportion Full Chapter in One Video | SSC CGL 2026 | Basic to Advanced Level"
+ ],
+ "bDcKWgMEH5g": [
+  "2026-09-04",
+  "Abhishek Ojha Maths",
+  "COMPLETE RATIO AND PROPORTION || By - Abhishek Ojha Sir || #ssc #ssccgl2026"
+ ],
+ "Xikf0JWkhRM": [
+  "2026-04-27",
+  "Vidyagram",
+  "🔴Average / औसत | Class 19 | Daftar Series for SSC CGL 2026 | By Aditya Ranjan Sir🔥"
+ ],
+ "KJDu6qfvnPk": [
+  "2026-09-25",
+  "PARMAR SSC",
+  "SSC CGL 2026 | AVERAGE QUESTIONS THAT SLOW YOU DOWN"
+ ],
+ "kefJGCQkZiQ": [
+  "2026-06-25",
+  "Maths Mania",
+  "Complete Age Problems in One Shot 🔥 | SSC Railway Maths | TCS + Eduquity Pattern | Full Revision"
+ ],
+ "VPRC6yrKsyg": [
+  "2026-07-15",
+  "PARMAR SSC",
+  "MIXTURE AND ALLIGATION ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "dMQoloYC2WQ": [
+  "2026-06-05",
+  "Maths Mania",
+  "Mixture & Alligation Complete One Shot 2026 | Basic to Advanced | TCS + Eduquity Pattern"
+ ],
+ "Q_0Gzd-26ik": [
+  "2026-03-31",
+  "Vidyagram",
+  "Percentage / प्रतिशत Part 01 | Class 06 | Daftar Series for SSC CGL 2026 | By Aditya Ranjan Sir 🔥"
+ ],
+ "MeNokhxarVE": [
+  "2026-04-25",
+  "PARMAR SSC",
+  "PERCENTAGE ONE SHOT | SSC MATHS FRB SERIES | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "UKYZeoXpr_M": [
+  "2026-04-03",
+  "Maths Mania",
+  "Complete Percentage in One Video 🎯 | Basic to Advanced All Types Covered | SSC  & All Govt. Exams"
+ ],
+ "YoyT3W4IH1s": [
+  "2026-09-19",
+  "Maths Mania",
+  "Percentage Complete Chapter in One Video | Basics to Advanced | SSC Paid Foundation Batch Demo"
+ ],
+ "GdNPL1BviKU": [
+  "2026-05-16",
+  "PARMAR SSC",
+  "PROFIT & LOSS ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "yjMYUyYMviI": [
+  "2026-12-19",
+  "Parcham Classes",
+  "Complete Profit and Loss One Shot | Basics to Advance | Full Chapter Revision for SSC CGL"
+ ],
+ "5P4pv4NDzD8": [
+  "2026-04-15",
+  "Maths Mania",
+  "Complete Discount in One Shot 🔥 | SSC CGL Maths | TCS + Eduquity Pattern | Full Revision"
+ ],
+ "3OeCwcanArA": [
+  "2026-07-06",
+  "Maths Mania",
+  "Partnership Full Chapter in One Video | Basic to Advanced | SSC CGL 2026 | TCS + Eduquity Pattern"
+ ],
+ "Rw8kEuHCT0A": [
+  "2026-07-24",
+  "Toppers' Wisdom",
+  "Partnership (साझेदारी) PYQ Final War 🔥 | SSC CGL 2026 Maths | 2025 Questions by Prashant Solank"
+ ],
+ "i-D_BEIV64E": [
+  "2026-04-29",
+  "PARMAR SSC",
+  "SIMPLE INTEREST (SI) ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "lXqjrJ8CbXQ": [
+  "2026-05-05",
+  "PARMAR SSC",
+  "COMPOUND INTEREST ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "cu0VY_Pv3XY": [
+  "2026-09-10",
+  "Parcham Classes",
+  "Simple Interest and Compound Interest | Maths Tricks for SSC CGL 2026"
+ ],
+ "LyQZd-5TAaE": [
+  "2026-05-11",
+  "PARMAR SSC",
+  "INSTALLMENT ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "Ph4odWxnhII": [
+  "2026-09-24",
+  "Vidyagram",
+  "Time & Work, Pipe & Cistern, Work & Wages | SSC CGL/CHSL 2026 | Time & Work Class| Aditya Ranjan Sir"
+ ],
+ "Aykuz2qVoyA": [
+  "2026-06-12",
+  "PARMAR SSC",
+  "TIME AND WORK ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "6xC84u6MmAA": [
+  "2026-07-10",
+  "Parcham Classes",
+  "Time and Work | Complete Concepts , Tricks and PYQs | SSC CGL 2026"
+ ],
+ "r7DelbEaoII": [
+  "2026-12-26",
+  "Rojgar with Ankit",
+  "Pipes and Cisterns By Dharmender Dagar Sir | All Govt. Exams 2027 | Basic to Advanced | Maths 2.0"
+ ],
+ "LKLLCqsWpIo": [
+  "2026-07-31",
+  "PARMAR SSC",
+  "TIME AND DISTANCE | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "A71oklOOEJc": [
+  "2026-07-24",
+  "Parcham Classes",
+  "TIME, SPEED & DISTANCE – Solve Without Equations! | Shortcut Tricks | SSC CGL 2026"
+ ],
+ "aBvUSlQahi8": [
+  "2026-12-19",
+  "EDUSPRINT ACADEMY",
+  "SSC CGL 2026 Maths | Time & Distance + Trains | All 29 PYQs | Ram Sir"
+ ],
+ "HJmO7zYaSI8": [
+  "2026-06-30",
+  "AptiMaths",
+  "🔥Time, Speed & Distance Zero to Pro | Quantitative Aptitude |Complete One Shot |SSC| Bank | Railway"
+ ],
+ "vntJDZkjYB0": [
+  "2026-09-08",
+  "PARMAR SSC",
+  "BOAT AND STREAMS | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "o_Jjrd-O3hc": [
+  "2026-08-06",
+  "Parcham Classes",
+  "Boats & Streams One Shot | Upstream, Downstream & Still Water Speed | SSC CGL 2026 Maths"
+ ],
+ "ju6rhlbWSXY": [
+  "2026-03-21",
+  "Vidyagram",
+  "Number System / संख्या प्रणाली Class 01 | Daftar Series for SSC CGL 2026 | By Aditya Ranjan Sir 🔥"
+ ],
+ "uejLhaSB0tE": [
+  "2026-03-23",
+  "Vidyagram",
+  "Number System / संख्या प्रणाली Class 02 | Daftar Series for SSC CGL 2026 | By Aditya Ranjan Sir 🔥"
+ ],
+ "xzGvCcDpNjM": [
+  "2026-04-25",
+  "Maths Mania",
+  "Complete Number System in One Shot 🔥 | SSC Railway Maths | TCS + Eduquity Pattern | Full Revision"
+ ],
+ "_U_8MxbOD2s": [
+  "2026-07-05",
+  "Gagan Pratap Maths",
+  "LCM & HCF Complete in 1 Class | संपूर्ण Maths Batch -30 Days for All Exams By Gagan Pratap Sir"
+ ],
+ "2dCplGCTai8": [
+  "2026-01-26",
+  "Bhutesh Sir Maths",
+  "Easiest Method of HCF & LCM of Fractions For SSC CGL, CHSL, CPO by Bhutesh sir"
+ ],
+ "qDELdbA-cHw": [
+  "2026-06-01",
+  "Vidyagram",
+  "Algebra बीजगणित Part 1 | Class 33 | Daftar Series for for SSC CGL 2026 | Aditya Sir"
+ ],
+ "b64LIrogmKc": [
+  "2026-06-03",
+  "Vidyagram",
+  "Algebra बीजगणित Part 2 | Class 34 | Daftar Series for SSC CGL 2026 | Aditya Sir"
+ ],
+ "Dp71SV3Hizo": [
+  "2026-04-07",
+  "PARMAR SSC",
+  "ALGEBRA ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "nOH3AOZGExo": [
+  "2026-06-15",
+  "Vidyagram",
+  "🚨 Trigonometry Part 1 | Daftar Series for SSC CGL 2026 | Aditya Ranjan Sir"
+ ],
+ "oHTJzCz8V-g": [
+  "2026-06-18",
+  "Vidyagram",
+  "🔴 Trigonometry / त्रिकोणमिति Part 2 | Class 40 | Daftar Series for SSC CGL 2026 | By Aditya Sir"
+ ],
+ "sLr56_CfQpg": [
+  "2026-03-01",
+  "THE PUNDITS",
+  "Complete Trigonometry One Shot 🔥 | SSC 2026 | @bhutesh_sir × THE PUNDITS #ssc"
+ ],
+ "v7jHiZNRzqk": [
+  "2026-07-10",
+  "Maths Mania",
+  "Trigonometry Full Chapter in One Video | Basic to Advanced | SSC CGL 2026 | TCS + Eduquity Pattern"
+ ],
+ "kPz9MbSiWI4": [
+  "2026-06-28",
+  "Adda247 SSC CGL",
+  "SSC CGL/CHSL/CPO 2026 Maths Marathon | Height and Distance One Shot | Maths By Pushpendra Sir"
+ ],
+ "65qRPRlZpPw": [
+  "2026-10-16",
+  "Adda247 SSC CGL",
+  "Complete Geometry One Shot | Geometry Concepts + Expected Questions for CGL, CHSL, MTS & GD Exams"
+ ],
+ "YI1keDOQk7A": [
+  "2026-09-21",
+  "Rakesh Yadav",
+  "Complete Triangle One Shot 2026: SSC CGL 2026 🔥| संपूर्ण त्रिकोण | Geometry Maths By Abhinay Sir"
+ ],
+ "miEC2CUvAgc": [
+  "2026-04-11",
+  "PARMAR SSC",
+  "GEOMETRY (CIRCLE) ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "CNFbs7DTedE": [
+  "2026-09-21",
+  "Vidyagram",
+  "Coordinate Geometry  | SSC CGL 2026 Maths One Shot | Questions & Tricks | Aditya Ranjan Sir"
+ ],
+ "H82IlzPWkIg": [
+  "2026-06-20",
+  "PARMAR SSC",
+  "COORDINATE GEOMETRY ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "DhmYVzNm1eA": [
+  "2026-06-05",
+  "PARMAR SSC",
+  "2D MENSURATION ONE SHOT | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "g3IoculYbfI": [
+  "2026-09-28",
+  "Vidyagram",
+  "Complete MENSURATION 2D & 3D | 28 घंटे में खत्म CLASS 46 | By Aditya Ranjan Sir #ssc #railway"
+ ],
+ "Sdt4s37uIRM": [
+  "2026-05-23",
+  "PARMAR SSC",
+  "3D MENSURATION | SSC MATHS FRB SERIES 2026 | BY BHUTESH SIR | PARMAR SSC"
+ ],
+ "rLJbKk2qjOE": [
+  "2026-10-01",
+  "Adda247 SSC Exams",
+  "Mensuration 3D One Shot | Complete Mensuration All Formulas for CGL, CHSL & MTS | Pushpendra Sir"
+ ],
+ "mbeMy_7H5Jw": [
+  "2026-12-17",
+  "THE PUNDITS",
+  "🤯 Complete Mensuration 2D & 3D || SSC CGL Mains Maths | All Types | Aditya Ranjan Sir x THE PUNDITS"
+ ],
+ "fz-Ldy6PaFc": [
+  "2026-07-30",
+  "Vidyagram",
+  "COMPLETE  STATISTICS  / सांख्यिकी | 3 घंटे में खत्म 🔥 By Aditya Ranjan Sir"
+ ],
+ "6S3FVtxVz-o": [
+  "2026-12-18",
+  "Maths Mania",
+  "Complete Statistics (सांख्यिकी) One Shot | All Concepts + PYQs | SSC CGL Mains & RRB NTPC 2026"
+ ],
+ "VT2Rg79bK84": [
+  "2026-12-24",
+  "PARMAR SSC",
+  "ALL STATISTICS PYQs ASKED IN SSC CGL & CHSL MAINS 2022-2025"
+ ],
+ "f3NKyroXpQQ": [
+  "2025-07-29",
+  "Math Buddy Aditya",
+  "PROBABILITY Full Chapter in 1 Shot | SSC CGL Maths Special | Math Buddy Aditya | Vocab Revision"
+ ],
+ "2PmNt_XkTTc": [
+  "2026-12-25",
+  "Adda247 SSC Exams",
+  "Probability Complete Concept & Tricks in One Video | Rules, Formulas & Examples | Adda247"
+ ],
+ "VJOtTpBsNyA": [
+  "2026-12-23",
+  "PARMAR CLIPS",
+  "SSC CGL MAINS 2026 | TYPES OF EVENTS IN PROBABILITY | MATHS FOR SSC EXAMS"
+ ],
+ "IqBEKSzo2Y4": [
+  "2026-10-11",
+  "Vidyagram",
+  "Maths + DI 🔥 | Complete Data Interpretation Class | DI Class | Aditya Ranjan Sir"
+ ],
+ "TVh9fu6pwdo": [
+  "2026-07-11",
+  "Adda247 SSC CGL",
+  "Complete Data Interpretation One Shot | SSC CGL Data Interpretation | SSC CGL Maths By Tarun Sir"
+ ],
+ "2b4kFdxra8E": [
+  "2026-08-14",
+  "Parcham Classes",
+  "Data Interpretation Tricks for SSC CGL 2026 | Solve DI Fast with Shortcuts"
+ ],
+ "vaU69H_tnJM": [
+  "2026-08-31",
+  "learn xpress",
+  "SURDS & INDICES | Best Shortcuts to Solve Problems | Class 1 | SSC | Railway | Competitive Exams"
+ ],
+ "owJ6tkpMjDY": [
+  "2026-09-17",
+  "Super Maths in  Telugu",
+  "Advanced Simplification | BODMAS, Fractions, Percentages & Shortcuts | Maths Tricks"
+ ],
+ "YsNSmVs2Eqs": [
+  "2026-07-21",
+  "Jayanth Tutorials",
+  "Ratio & Proportion Complete Marathon | తెలుగు | Full Chapter in One Shot | SSC RRB & All Govt Exams!"
+ ],
+ "vlI3m6rFU7o": [
+  "2026-08-21",
+  "Adda247 Telugu",
+  "Ratio and Proportion One Shot 🔥| Ratio and Proportion Basic to Advanced in Telugu | Chiranjeevi Sir"
+ ],
+ "OqPbwNqiH_o": [
+  "2026-01-07",
+  "Chandan Logics - TELUGU",
+  "AVERAGE | Complete Concept from Basic to Advance Level | All Latest Pattern Questions 2025"
+ ],
+ "0-42qyhI7sc": [
+  "2026-05-27",
+  "Vinay Maths",
+  "Averages Part 2 | Important Concept | Complete Arithmetic Course Telugu | SSC/RRB/Bank"
+ ],
+ "XWaWosrE6YA": [
+  "2026-03-20",
+  "Rajkumar Maths",
+  "Ages Problems Shortcut Tricks | Part-2 | Competitive Exams"
+ ],
+ "5o6eJJR5tMo": [
+  "2026-04-16",
+  "Rajkumar Maths",
+  "Ages Problems Shortcut Tricks | Part-8 | Competitive Exams"
+ ],
+ "fZKAitKbhFQ": [
+  "2026-08-12",
+  "Jayanth Tutorials",
+  "Mixture & Allegation | Telugu | మిశ్రమాలు ఫౌండేషన్ సిరీస్ |Mixing Different Quantities By Allegation"
+ ],
+ "gSxPlLZZyoo": [
+  "2026-08-24",
+  "Digital class note book",
+  "Mixture and Alligation | Concepts/Basics, Tricks and Shortcuts| for SBI, IBPS, SSC| TELUGU & ENGLISH"
+ ],
+ "_kk1eu0Whk0": [
+  "2026-09-12",
+  "Digital class note book",
+  "QUANT PYQ 20 QUESTIONS 2026 | MIXTURE AND ALLIGATION PART -5 | for SBI ,IBPS , & RRB | in TELUGU"
+ ],
+ "UTLamT9dxTA": [
+  "2026-12-08",
+  "SKY Academy Telugu",
+  "Percentages Part 1 | Foundations: Fraction Table, x% of y, Find the Number | Aptitude in Telugu"
+ ],
+ "X9wW9hxHYzc": [
+  "2026-06-12",
+  "Adda247 Telugu : Bank, SSC & Railway",
+  "Complete Percentage in One Video | Concept + Tricks | Basic to Advanced Percentage in Telugu"
+ ],
+ "Z5802Zy6N60": [
+  "2026-11-13",
+  "Adda247 Telugu",
+  "PROFIT AND LOSS ONE SHOT | COMPLETE PROFIT AND LOSS IN TELUGU | CONCEPTS & TRICKS | BY CHIRU SIR"
+ ],
+ "TzeWlxsXAmU": [
+  "2025-09-10",
+  "PR ACADEMY",
+  "RRB Group D Live Class | Arithmetic | Profit &  Loss Complete Concept in Telugu | Railway Exam 2025"
+ ],
+ "qlxLwKUYY0o": [
+  "2025-11-14",
+  "PR ACADEMY",
+  "RRB Group - D 2025 | ARITHMETIC | Partnership Problems Explained in Telugu | Shortcuts in Telugu |"
+ ],
+ "E-ZdGhGziFk": [
+  "2026-03-18",
+  "Jayanth Tutorials",
+  "Complete Simple Interest & Compound Interest in One Video| Telugu | Maha Marathon |‪@JayanthTutorials‬"
+ ],
+ "PktHCwmGLD4": [
+  "2025-12-30",
+  "Chandan Logics - TELUGU",
+  "Simple Interest & Compound Interest 🔥 Complete Concepts + Shortcut Tricks | SSC, RRB, Bank Exams"
+ ],
+ "6-6GjEkUiZ8": [
+  "2026-03-06",
+  "learn xpress",
+  "Time and work introduction|Part 1|Arithmetic Basics to Advanced 🔥"
+ ],
+ "SaGAwuT9R3w": [
+  "2025-12-18",
+  "Jayanth Tutorials",
+  "🚰 Pipes & Cisterns – Part 1| Telugu | Basics & Introduction | Foundation Class | For All Govt Exams"
+ ],
+ "-6iS8u4mSC8": [
+  "2025-10-11",
+  "Competitive exams 2026 - 27",
+  "Pipes and Cisterns Problems in Telugu | PIPES and CISTERNS Aptitude Telugu | Railways | RRB | SSC"
+ ],
+ "g1ORsCUAC-s": [
+  "2026-02-18",
+  "Jayanth Tutorials",
+  "Complete Time Speed & Distance Marathon Class In Telugu | SSC RRB UPSC BANKS & For All Govt Exams ✅"
+ ],
+ "Sev296Nlve8": [
+  "2025-12-30",
+  "ADARI INSTITUTE",
+  "BOATS AND STREAMS ONE SHOT | TIME AND DISTANCE | FULL TOPIC IN ONE HOUR | తెలుగు లో"
+ ],
+ "qm4SepVmlfc": [
+  "2026-07-29",
+  "competitivepreptelugu",
+  "📘 Number System | Types of Number | Part 3 | Level 1 Completed | Zero to Hero Series 🔥#rrb #ssc"
+ ],
+ "qO8z-ROpf6k": [
+  "2026-04-08",
+  "Chandan Logics - TELUGU",
+  "Number System | Divisibility Rules and their Applications Latest Pyq's With Short Tricks"
+ ],
+ "_fxLPboR8v4": [
+  "2026-01-15",
+  "KINSHU MATHS&TRICKS",
+  "🔥Number System: Divisibility Rules (భాజనీయత సూత్రాలు) | Questions & Answers | Maths in Telugu🔥"
+ ],
+ "0R7AGNCDchA": [
+  "2026-04-01",
+  "Khan Academy India Telugu",
+  "Finding factors and multiples (Telugu)| Playing with Numbers | 6th Class | Maths | Khan Academy"
+ ],
+ "_NqJiz6daGA": [
+  "2025-01-22",
+  "PR ACADEMY",
+  "SSC GD Arithmetic Class in Telugu | HCF & LCM Made Easy | Complete Guide | PR Academy |"
+ ],
+ "NJqlrl9isnM": [
+  "2026-02-04",
+  "KINSHU MATHS&TRICKS",
+  "🔥Simple Equations in Telugu | x, y విలువలు ఎలా కనుక్కోవాలి? | Basic Maths Class🔥"
+ ],
+ "jXfHLGIPpQ0": [
+  "2026-08-02",
+  "MCQ Master తెలుగు",
+  "SSC CGL Algebra Marathon #2 🔥 Solve These 20 Questions Before the Exam | Telugu"
+ ],
+ "6aPOaWosdpE": [
+  "2026-05-27",
+  "Vedantu Telugu 8,9 & 10",
+  "Introduction to Trigonometry Class 10 | AP & TS State Board | Rupesh Sir 🎯"
+ ],
+ "MAYnN-n8fPg": [
+  "2026-09-29",
+  "Vedantu Telugu",
+  "Trigonometry & Application of Trigonometry 🔥 TG Class 10th Maths Full Revision | Vedantu Telugu"
+ ],
+ "egY5Ecfw7aM": [
+  "2025-12-17",
+  "SSC Telugu - Telugu Exams Prep",
+  "🔥 TRIGONOMETRY  CLASS -1 (Basic Identities) | Quant 2.0 | SSC CGL, GD, CPO, CHSL Railway Exams |"
+ ],
+ "0RkrK6FISuM": [
+  "2026-06-25",
+  "Khan Academy India Telugu",
+  "Intro to heights and distances (Telugu) | Trigonometry | 10th class | Maths | Khan Academy"
+ ],
+ "IW4olBvD2Y4": [
+  "2026-06-25",
+  "Khan Academy India Telugu",
+  "Heights and distances word problem: distance between two buildings (Telugu)|Trigonometry|10th class"
+ ],
+ "QbIQkfethXo": [
+  "2026-08-31",
+  "Jayanth Tutorials",
+  "Geometry (తెలుగు) – Complete Similarity & Congruency | త్రిభుజ సారూప్యతపై పూర్తి పట్టు సాధించండి!"
+ ],
+ "Rfv_QeeI0gg": [
+  "2025-11-07",
+  "SSC Telugu - Telugu Exams Prep",
+  "Class - 18 | Centers of Triangle - 1 | Complete Geometry for free in Telugu | SSC Telugu"
+ ],
+ "DvkvvfWVY0M": [
+  "2025-12-11",
+  "SSC Telugu - Telugu Exams Prep",
+  "GEOMETRY CLASS - 19 | Centers of Triangle Part - 2 | COMPLETE GEOMETRY FOR FREE IN తెలుగు |"
+ ],
+ "uMgf_w70uqg": [
+  "2026-07-16",
+  "Vedantu Telugu 8,9 & 10",
+  "Coordinate Geometry | AP/TS Class 10 Maths Ch 7 | Rupesh Sir"
+ ],
+ "3MTQewJmvE0": [
+  "2026-06-11",
+  "SumanTV Education",
+  "MENSURATION TOTAL TOPIC IN ONE VIDEO | mensuration classes in telugu | Dmaths Deepika | Education"
+ ],
+ "U_Vubwzqqe8": [
+  "2026-10-14",
+  "PW Andhra Pradesh 9th & 10th",
+  "Statistics in 1 Shot | Maths | AP 10th Class in Telugu | All Topics Covered"
+ ],
+ "goq8hWZFQ8E": [
+  "2026-08-17",
+  "Ajaytips",
+  "Statistics – Mean, Median & Mode | FBO, RRB & SSC | FRS series Video 1 | Bilingual."
+ ],
+ "4epX_IqYTYY": [
+  "2026-09-14",
+  "M R STUDY CIRCLE",
+  "Probability Part-01 Problems & Shortcuts | Police | SSC | RRB | Railways #police #probability"
+ ],
+ "jYwIhsATvSw": [
+  "2025-10-27",
+  "ManuinfinityMath",
+  "\"10th Class Maths | Probability Full Concept Explained in Telugu | SSC 2026 New Syllabus| in Telugu\""
+ ],
+ "3Xw581n4atk": [
+  "2026-04-27",
+  "Guidely Telugu",
+  "Bank Exams 2026-27 | Mains Level Data Interpretation | Quant in Telugu | By Sai Ram Sir"
+ ],
+ "PBM8wdanxaY": [
+  "2026-03-12",
+  "Bankers Path Telugu",
+  "DI No.33 | Data Interpretation for Bank Exams 2026 | 100 Mains DI Series | Bankers Path Telugu"
+ ],
+ "eFpOcNAoxlk": [
+  "2026-09-15",
+  "SSC Railways Coaching [English Medium]",
+  "Surds and Indices | Advanced Maths | IB ACIO Foundation Course - New Batch Free Class | IB ACIO 2026"
+ ],
+ "SyMBskPTPzc": [
+  "2026-04-23",
+  "Reenu Math Academy",
+  "How to Solve Math expressions using BODMAS rule / The BODMAS rule Explained / Order of Operations"
+ ],
+ "D3lHW-VUE0g": [
+  "2026-01-15",
+  "Bank Exams English Medium Oliveboard",
+  "How to Solve Ratio Problem | Ratio & Proportion -1 | Quant for Bank Exams in English Medium"
+ ],
+ "t54SdhjFMoI": [
+  "2025-11-27",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL/CHSL/MTS Maths 2025-26 | Ratio & Proportion Basics + Tricks | Part 1 | Oliveboard"
+ ],
+ "06uvz4uWoDI": [
+  "2026-09-07",
+  "Magical Whiteboard Educational Channel",
+  "Combined Mean Calculation with Example | Step-by-Step Numerical Problem | Statistics"
+ ],
+ "4_cTq6NSvGA": [
+  "2025-03-05",
+  "SSC Railways Coaching [English Medium]",
+  "Average Questions Based on Consecutive Numbers | SSC & Railway Maths Classes 2025"
+ ],
+ "ltkQStdphlU": [
+  "2026-01-16",
+  "Reenu Math Academy",
+  "Age word problems in Algebra / Age problems / linear equations word problems / find their ages ?"
+ ],
+ "DyUgwUwpWAQ": [
+  "2026-01-28",
+  "Bank Exams English Medium Oliveboard",
+  "Mixture Replacement and Alligations Concepts-1 | Mixture & Alligation | Quant for Bank Exams"
+ ],
+ "8nB8pBclTQQ": [
+  "2026-06-03",
+  "SSC Railways Coaching [English Medium]",
+  "Mixture and Alligation - SSC CGL Crash Course - New Batch Demo Class | SSC CGL 2026"
+ ],
+ "FzGKGEfd3PA": [
+  "2026-04-25",
+  "Bank Exams English Medium Oliveboard",
+  "Percentage For banking Exam in English | Zero to Advanced Level | Percentage ONE SHOT | Oliveboard"
+ ],
+ "6hux1TAwP-k": [
+  "2026-11-30",
+  "GCSE Maths Pro",
+  "Percentage Profit & Loss | Revenue - Cost | GCSE Maths Pro"
+ ],
+ "Skw_3UuVtyg": [
+  "2026-07-26",
+  "SSC Railways Coaching [English Medium]",
+  "Partnership | Arithmetic | SSC CGL Practice Course - Free Class | SSC CGL 2026"
+ ],
+ "3JAlcSKosSs": [
+  "2026-03-04",
+  "ICSE PRUDENCE COACHING",
+  "Partnership Math Tricks in English | Most Repeated PYQs for SSC CGL, RRB NTPC & WBPSC"
+ ],
+ "JxzhTD50dQg": [
+  "2025-11-02",
+  "1st Class Maths",
+  "Compound Interest - GCSE Maths"
+ ],
+ "CkO9PczcpXc": [
+  "2026-05-29",
+  "Dan the Tutor",
+  "How to do Compound Interest (Algebra)"
+ ],
+ "ite1gH35Iio": [
+  "2026-05-02",
+  "Bank Exams English Medium Oliveboard",
+  "Time and Work For Bank Exams in English | Zero to Advanced Level | Quant For Bank Exams | Oliveboard"
+ ],
+ "ALbURmzxd6I": [
+  "2026-03-13",
+  "SSC Railways Coaching [English Medium]",
+  "SSC Time and Work Alternate Concept 2026 | Maths for SSC CGL CHSL MTS | English Medium"
+ ],
+ "FHYNPBOHlxc": [
+  "2026-01-18",
+  "CodeLucky",
+  "Algebra Applications: Work Problems & Combined Rates Explained"
+ ],
+ "eCH5sBsJSLA": [
+  "2026-05-29",
+  "Matt | MyGCSEMaths",
+  "Compound Speed, Distance & Time | GCSE Maths 2026"
+ ],
+ "tahsV6k-KC4": [
+  "2026-01-13",
+  "SSC Railways Coaching [English Medium]",
+  "RRB NTPC 2025–26 Arithmetic Demo Class | Boats & Streams – Part 1 | CBT 1 & 2 | Oliveboard"
+ ],
+ "yCCID4ury_w": [
+  "2026-09-28",
+  "Unacademy IAS: English",
+  "CSAT Preparation for UPSC in English | Number System Basics | CSAT Foundation | Ep 1 | Tanmay Gupta"
+ ],
+ "uXtnT1oin4E": [
+  "2026-09-04",
+  "SSC Railways Coaching [English Medium]",
+  "Number System | Maths | SSC CGL Foundation Course - New Batch Free Class | SSC CGL 2027"
+ ],
+ "D6lGk-Uyhhc": [
+  "2026-10-05",
+  "Unacademy IAS: English",
+  "CSAT Preparation for UPSC in English | HCF LCM & Divisibility | CSAT Foundation Ep 3 | Tanmay Gupta"
+ ],
+ "2js57xlkI6A": [
+  "2026-06-14",
+  "Mario's Math Tutoring",
+  "Combining Like Terms Finally Clicks After Watching This"
+ ],
+ "PXOMYSBf_pE": [
+  "2025-10-09",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL Maths Demo Class 2026 | Algebra Part 1 | Foundation Course | By Aritra Sir | English Medium"
+ ],
+ "hc3hk294leY": [
+  "2026-04-23",
+  "NancyPi",
+  "The Trick for Doing Trig (NancyPi)"
+ ],
+ "WFH_7n7hpHo": [
+  "2025-02-11",
+  "Cognito",
+  "Trigonometry | SOH CAH TOA | Sin, Cos, Tan"
+ ],
+ "zVnXBu0oqTc": [
+  "2026-11-20",
+  "Academic Lesson",
+  "Heights & Distances: Angle of Elevation and Depression Problems"
+ ],
+ "wfXwHaIWy8s": [
+  "2026-11-18",
+  "1st Class Maths",
+  "Angles in a Triangle - GCSE Maths"
+ ],
+ "x2wJe1MUjGk": [
+  "2026-07-08",
+  "SSC Railways Coaching [English Medium]",
+  "Coordinate Geometry | Maths | Tough Questions + Concept | SSC CGL 2026"
+ ],
+ "qVQUaldtKdY": [
+  "2026-04-10",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL Maths 2D Mensuration 2026 | 2025 PYQ Questions | Part 1 | English Medium"
+ ],
+ "U0w9Fobrkek": [
+  "2026-04-16",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL Maths 2D Mensuration 2026 | 2025 PYQ Questions | Part 2 | English Medium"
+ ],
+ "dx9i36TeNKQ": [
+  "2026-04-24",
+  "SSC Railways Coaching [English Medium]",
+  "3D Mensuration - Part 1 | With 2025 PYQs | SSC CGL Maths | English Medium | Oliveboard"
+ ],
+ "EgV3XSLCn1Y": [
+  "2026-07-15",
+  "SSC Railways Coaching [English Medium]",
+  "3D Mensuration | Tough Questions + Concept | SSC CGL 2026 Maths"
+ ],
+ "ddLv_h49w_Y": [
+  "2026-03-09",
+  "CASIO CALCULATOR TUTOR ACADEMY",
+  "GCSE Maths 2026 Paper 2 Revision: Statistics Mean, Mode, Median, & Range"
+ ],
+ "PN6ASLNKmMQ": [
+  "2026-07-18",
+  "James Gan",
+  "IGCSE Maths (0580) -Chapter 22: Introduction to Probability"
+ ],
+ "fjkgFVB0ido": [
+  "2025-08-07",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL 2025 Maths | Probability (New Pattern) by Aritra Sir | Tier 1 Masterclass"
+ ],
+ "fcsgd5pObW0": [
+  "2026-02-18",
+  "Bank Exams English Medium Oliveboard",
+  "Data Interpretation Tabular, Bar, Line, Pie | Line Graph Based DI | Quant for Bank Exams in English"
+ ],
+ "0Tm73BUSbt4": [
+  "2026-02-22",
+  "Bank Exams English Medium Oliveboard",
+  "Data Interpretation (Tabular, Bar, Line, Pie) | Radar Graph Part | Quant for Bank Exams in English"
+ ],
+ "NBHs0yIRI5w": [
+  "2026-09-25",
+  "IXL",
+  "Place Value Made Easy! How to Identify Digits and Place Values"
+ ],
+ "9HG9xj5Vpy4": [
+  "2026-12-14",
+  "Math with Mr. J",
+  "Double-Digit Addition | 2-Digit Addition"
+ ],
+ "ZMHZ-AQnXkA": [
+  "2026-12-02",
+  "Math with Mr. J",
+  "Adding 2-Digit Numbers (Regrouping) | 2-Digit Addition"
+ ],
+ "2CCyaCIudrc": [
+  "2026-08-18",
+  "Math with Mr. J",
+  "Multiplying and Dividing Integers | Lesson + Practice"
+ ],
+ "IaSm4mqETWQ": [
+  "2026-04-20",
+  "Math with Mr. J",
+  "Fractions: The Complete Course | Math with Mr. J"
+ ],
+ "-VGq31rGZlc": [
+  "2026-04-09",
+  "Math with Mr. J",
+  "How to Add Fractions (Like & Unlike Denominators) | Math with Mr. J"
+ ],
+ "SP0Hbw9BDr0": [
+  "2026-04-20",
+  "Amrutha's Academy (Charan Sir)",
+  "Place Value & Face Value || Complete Chapter  AP/TG SI Constable 2026 | SSC CGL | By Charan Sir"
+ ],
+ "vVAONtnA2PY": [
+  "2026-07-28",
+  "SIDDU STUDY CIRCLE",
+  "Can't even do basic addition & subtraction in Math? || SIDDU SIR || SPECIAL FOR NON-MATH STUDENTS"
+ ],
+ "RL8cvYFnfDc": [
+  "2026-02-24",
+  "SumanTV Education",
+  "Mathematics Easy Multiplication Tricks Telugu | Easy Calculation Telugu | SumanTV Education"
+ ],
+ "Rr7XbiS0An8": [
+  "2025-08-14",
+  "ADARI INSTITUTE",
+  "Fractions - full topic | Useful for everyone (తెలుగు)"
+ ],
+ "A3u7EREaCsE": [
+  "2026-08-30",
+  "Maths By Arun Upadhyay",
+  "\"Number System Class-2 | Place Value and Face Value | Maths for SSC CGL, CHSL, UP SI, Railway\""
+ ],
+ "o5cHuJJWTIA": [
+  "2026-06-29",
+  "JS TOPIC STUDY",
+  "Addition, Subtraction, Multiplication, and Division in One Video | How to Do Addition, Subtractio..."
+ ],
+ "YsGD2S9JayU": [
+  "2026-05-17",
+  "JS TOPIC STUDY",
+  "How to Multiply and Divide? | How to Do Multiplication and Division | Learn Multiplication and Di..."
+ ],
+ "ceorh2L_Tkc": [
+  "2026-03-31",
+  "Explain 4U - Hemant Patil",
+  "How to Add, Subtract, Multiply And Divide Fractions | Explain 4U Maths | Fractions in Maths"
+ ],
+ "WE64yAxO6Eo": [
+  "2026-09-16",
+  "English With Rani Mam",
+  "Vocab in One Shot  | Awesome Question Series | SSC CGL 2026 | English With Rani Ma'am"
+ ],
+ "j3kiOhZHNd4": [
+  "2026-06-24",
+  "English With Rani Mam",
+  "English Vocabulary Mega Test  | SSC CGL, Steno 2026 | by Rani Ma'am"
+ ],
+ "_QgxulY0z3I": [
+  "2026-01-25",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 English | Root Words | Most Important Vocabulary | By Bharti Mam"
+ ],
+ "a8M1gHPNg68": [
+  "2026-06-27",
+  "Adda247 SSC Exams",
+  "Complete Parts of Speech in One Shot | Parts Of Speech for All SSC Exams 2026 | By Bharti Mam"
+ ],
+ "DPTdWcvSKFM": [
+  "2026-04-12",
+  "Adda247 SSC CGL",
+  "SSC CGL/CHSL English Classes | Noun Complete One Shot | SSC CGL/CHSL 2026 English | By Bharti Mam"
+ ],
+ "A7uxuD4-DL0": [
+  "2026-07-13",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 | SSC CGL English Classes | Pronoun One Shot | Day 34 | English by Bharti Mam"
+ ],
+ "yEjRs_XbsdI": [
+  "2026-08-17",
+  "English by Neetu Mam",
+  "SSC CGL English 2026 | Article Tricks | 🔥One Shot for SSC CGL 2026 | Neetu Ma'am"
+ ],
+ "p7Th5rhcmPA": [
+  "2026-06-27",
+  "SSC Wallah",
+  "SSC CGL English 2026 | Adjective One Shot Class | 1 Video में Adjective खत्म | English by Neha Mam"
+ ],
+ "qLpPC6TIHn0": [
+  "2026-04-05",
+  "Adda247 SSC CGL",
+  "SSC CGL English Classes 2026 | Adverb Complete One Shot | SSC CGL 2026 English Class | By Bharti Mam"
+ ],
+ "8kskOgCkDUo": [
+  "2026-04-19",
+  "Adda247 SSC CGL",
+  "SSC CGL English Classes | Verb Complete One Shot | SSC CGL 2026 English | By Bharti Mam"
+ ],
+ "fxO0r5tk0BY": [
+  "2026-06-20",
+  "SSC Testbook",
+  "Tenses in English Grammar | Tenses for SSC CGL | Tenses for Competitive Exams | Tenses by Ananya Mam"
+ ],
+ "iZjOhw9T4dw": [
+  "2025-12-24",
+  "Adda247 SSC CGL",
+  "SSC English Classes 2026 | Past Tense | SSC CGL/CHSL/CPO English Class By Bharti Mam"
+ ],
+ "Vn0okZOY110": [
+  "2026-10-28",
+  "English With Rani Mam",
+  "SSC CGL Mains 2026 | Cleft Sentences, Subjunctive Mood, Conditionals, Inversion | Demo-1"
+ ],
+ "Cj66HgSHQCk": [
+  "2026-09-23",
+  "English With Rani Mam",
+  "SSC CGL 2026: Last 7 Years Fixed Prepositions & Phrasal Verbs | Exam Trap |  English With Rani Ma'am"
+ ],
+ "PxHc1XlOJKs": [
+  "2026-03-29",
+  "English With Rani Mam",
+  "Topic Wise Sentence Improvement | Conjunction | English With Rani Ma'am"
+ ],
+ "YmCFF6Be2wI": [
+  "2026-02-21",
+  "SSC PRE PLUSE",
+  "Subject–Verb Agreement Oneshot | English Grammar Complete Revision | SSC | By Sanjeev Thakur"
+ ],
+ "lrFr2rSj-2M": [
+  "2026-03-24",
+  "English With Rani Mam",
+  "Topic Wise Sentence Improvement | Subject - Verb Agreement | Grammar | English With Rani Ma'am"
+ ],
+ "i1jhoxUkzhA": [
+  "2026-07-25",
+  "English by Neetu Mam",
+  "SSC CGL English 2026 | Modals Complete in One Class | for SSC CGL 2026 | Neetu Ma'am"
+ ],
+ "PHiA_JesNWU": [
+  "2026-10-17",
+  "Adda247 SSC Exams",
+  "Modal Verbs in 10 Minutes 🔥 | Modal Verbs All Rules & Tricks for CGL, CHSL, MTS & GD | Pratibha Mam"
+ ],
+ "3LaB7wAt7dE": [
+  "2026-06-30",
+  "Parcham Classes",
+  "Active and Passive Voice One Shot | Basic to Advanced | All Rules, Tricks & PYQs | SSC CGL 2026"
+ ],
+ "__9jcQz6hfE": [
+  "2026-06-02",
+  "English With Rani Mam",
+  "New Pattern Based Awesome Narration Questions  | SSC CGL, Steno 2026 | by Rani Ma'am"
+ ],
+ "A0YuV56qo24": [
+  "2026-09-15",
+  "English With Rani Mam",
+  "Spotting Errors | Awesome Question Series | SSC CGL 2026 | English With Rani Ma'am"
+ ],
+ "KazIoVDpE-U": [
+  "2026-06-25",
+  "English With Rani Mam",
+  "New Pattern Based Spotting Errors  | SSC CGL, Steno 2026 | by Rani Ma'am"
+ ],
+ "QHjIHyAieNc": [
+  "2026-07-07",
+  "English With Rani Mam",
+  "Sentence Improvement | English Grammar  | English With Rani Ma'am"
+ ],
+ "SjL-wQohLrM": [
+  "2026-04-05",
+  "English With Rani Mam",
+  "Topic Wise Sentence Improvement | Noun | English With Rani Ma'am"
+ ],
+ "Ej4ZnUBQkL0": [
+  "2026-09-25",
+  "SSC Testbook",
+  "SSC CGL English Classes 2026 | Synonyms and Antonyms for SSC CGL 2026 | English by Ananya Mam"
+ ],
+ "lDTOCuQ48Bo": [
+  "2026-07-14",
+  "English With Rani Mam",
+  "Test on Antonyms | For SSC CGL, STENO 2026 | English With Rani Ma'am"
+ ],
+ "gj7j_8zCSiM": [
+  "2026-09-27",
+  "PARMAR SSC",
+  "SSC STENO 2026 | ALL HOMONYMS ASKED QUES. | IMP. FOR CGL"
+ ],
+ "JEwTmSsk0qk": [
+  "2026-05-27",
+  "English With Rani Mam",
+  "Thematic Idioms | Fear & Hardworking | Class - 1 | SSC CGL , Steno 2026 | English With Rani Ma'am"
+ ],
+ "7M5sr2q351Q": [
+  "2026-06-30",
+  "Testbook",
+  "SSC CGL 2026 | One Word Substitution PYQ | SSC CGL English Classes 2026 | CGL English by Ananya Mam"
+ ],
+ "XeikJYEnE10": [
+  "2026-07-15",
+  "English With Rani Mam",
+  "Exams में बार-बार पूछे जाने वाले Spelling Errors  | For SSC CGL, STENO 2026 | By Rani Ma'am"
+ ],
+ "pL5FBtI2s-4": [
+  "2026-07-06",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 | SSC CGL English Classes | Cloze Test One Shot | Day 29 | English by Bharti Mam"
+ ],
+ "BRER6QD4Ktw": [
+  "2026-10-22",
+  "Parcham Classes",
+  "Para Jumble for SSC CHSL 2026 | Complete Practice Set with Answers | English"
+ ],
+ "hDkSWpA5iSA": [
+  "2026-07-25",
+  "PARMAR SSC",
+  "PARA JUMBLED | BLITZ SERIES ENGLISH BY PSP SIR | SSC CGL & ALL OTHER EXAMS"
+ ],
+ "g-ce9Dh87-0": [
+  "2026-09-24",
+  "Adda247 SSC Exams",
+  "SSC CGL 2026 Reading Comprehension | Master Passage Solving | 10 Marks Strategy"
+ ],
+ "OD_pTU-h6Cw": [
+  "2026-12-02",
+  "PARMAR SSC",
+  "SSC EXAMS 2026 | ALL RC (PASSAGE) QUES ASKED IN CGL 2026"
+ ],
+ "eXM97529hqI": [
+  "2026-10-15",
+  "Adda247 SSC CGL",
+  "Complete ODD ONE OUT | Reasoning ODD ONE OUT One Shot + Expected Questions for CGL, CHSL & MTS Exams"
+ ],
+ "SMQ8KKjIQCk": [
+  "2026-04-12",
+  "PARMAR SSC",
+  "NUMBER AND LETTER SERIES ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC"
+ ],
+ "BlVVhXckh1U": [
+  "2026-07-26",
+  "Parcham Classes",
+  "Number Series Reasoning | PYQs + Most Expected Questions | SSC CGL 2026"
+ ],
+ "hpVrG0fZXTA": [
+  "2026-09-03",
+  "RODHA - SSC Exams Preparation",
+  "Analogy Reasoning 🔥 Basic to Advanced | SSC CGL 2026 | One Shot by Shrikant Sir"
+ ],
+ "dHyb4lIx0bM": [
+  "2026-05-31",
+  "Parcham Classes",
+  "Coding Decoding One Shot for SSC CGL 2026 | Number Coding, Jumble & Substitution | Reasoning Tricks"
+ ],
+ "_C6kqcGBGeo": [
+  "2026-04-14",
+  "Careerwill Reasoning",
+  "Direction & Distance Reasoning 2026 | SSC All Exams (CGL CHSL CPO MTS GD) | Complete Concept + PYQs"
+ ],
+ "jIZ_ZgtwAN4": [
+  "2026-05-13",
+  "Careerwill Reasoning",
+  "Order & Ranking Reasoning One Shot 2026 🔥 | Complete Concept + Tricks | SSC CGL CHSL GD MTS Railway"
+ ],
+ "2SdsGoV9e8Q": [
+  "2026-10-12",
+  "Adda247 SSC CGL",
+  "Complete Blood Relation One Shot🔥 | Reasoning Blood Relation for CGL, CHSL & MTS Exams | Sahil Sir"
+ ],
+ "vHlo2OvJXxk": [
+  "2026-04-24",
+  "PARMAR SSC",
+  "BLOOD RELATION ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC"
+ ],
+ "JJztEJRxxVM": [
+  "2026-05-07",
+  "PARMAR SSC",
+  "SYLLOGISM ONE SHOT | SSC REASONING FRB SERIES 2026 | BY KAMAL SIR | PARMAR SSC"
+ ],
+ "ZSEKAWBrRIQ": [
+  "2026-06-04",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 | SSC CGL Reasoning Classes | Mirror & Water One Shot | Day 9 | Reasoning By Sahil Sir"
+ ],
+ "HgwCK2q8l_M": [
+  "2026-06-05",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 | SSC CGL Reasoning Classes | Paper Cutting & Folding One Shot | Day 10 | By Sahil Sir"
+ ],
+ "wJ0ZZogDxgo": [
+  "2026-06-30",
+  "RWA SSC EXAMS",
+  "SSC CGL 2026 Reasoning | SSC Reasoning Figure Counting | Complete Reasoning Chapter | Shobhit Sir"
+ ],
+ "58YDW3Jj-uU": [
+  "2026-08-28",
+  "KGS SSC Exams",
+  "Seating Arrangement One Shot | SSC CGL Reasoning Saturday Special | Yogendra Sir | KGS SSC Exams"
+ ],
+ "O36NjgIPC8U": [
+  "2026-01-27",
+  "SSC Exams by Drishti IAS",
+  "SSC FOUNDATION 2026 | Emotional Intelligence & Decision Making-1 | Reasoning by Sandeep Gupta Sir"
+ ],
+ "D-iNOvCtuiU": [
+  "2026-05-06",
+  "Lav Exam Prep",
+  "Word Formation Reasoning Complete Chapter | SSC CGL 2026 | All Types + Tricks | Full Concept"
+ ],
+ "JEQCuRON6yg": [
+  "2026-05-08",
+  "PARMAR CLIPS",
+  "INDUS VALLEY CIVILISATION | ANCIENT HISTORY HOT TOPIC FOR SSC GD 2026 | SSC CGL, RAILWAYS GK ALSO"
+ ],
+ "YaJT_fx9OWw": [
+  "2026-07-24",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 GK HOT TOPICS | MAURYAN EMPIRE COMPLETE REVISION | 100% EXAM QUESTIONS | PARMAR SIR"
+ ],
+ "3F1fP2cMcEc": [
+  "2026-05-30",
+  "SSC Guru Talks",
+  "👉 Complete Medieval History in One Shot 🔥 | Parmar SSC FATMAN Book | SSC CGL/CHSL 2026 Preparation"
+ ],
+ "Q_fqv1-xmG0": [
+  "2026-07-01",
+  "PARMAR CLIPS",
+  "MUGHAL DYNASTY | MEDIEVAL HISTORY | SSC CGL 2026 GK HOT TOPICS | PARMAR CLIPS"
+ ],
+ "xVpazGuT_2Y": [
+  "2026-05-17",
+  "PARMAR SSC",
+  "SSC GK PYQ SERIES 6.0 | MODERN HISTORY LEC-1 | FOR ALL SSC EXAMS 2026 | BY PARMAR SSC"
+ ],
+ "i9GRJaq0boE": [
+  "2026-06-07",
+  "PARMAR CLIPS",
+  "1857 REVOLT COMPLETE REVISION | GK HOT TOPICS FOR SSC CGL 2026 | UPP CONSTABLE, CHSL, STENO EXAMS"
+ ],
+ "Io8biXLQ4Co": [
+  "2026-12-25",
+  "RWA SSC EXAMS",
+  "Indian Geography Through Maps | Complete India Mapping Class 05 | All SSC Exams 2026 | By DS Sir"
+ ],
+ "AV-OdKkF4UY": [
+  "2026-08-05",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 | INDIAN RIVER SYSTEM IN ONE SHOT | GK HOT TOPICS"
+ ],
+ "6hIyIW_Nxq8": [
+  "2026-08-07",
+  "PARMAR CLIPS",
+  "SSC CGL GK 2026 | INDIA & INTERNATIONAL BORDER | PARMAR SIR"
+ ],
+ "AxXvSiF3oho": [
+  "2026-07-04",
+  "SSC Wallah",
+  "SSC CHSL GK GS Class 2026 | Earthquake and Volcano | SSC CHSL Geography By Aditya Sir"
+ ],
+ "NUoklWFhCSk": [
+  "2026-04-08",
+  "PARMAR CLIPS",
+  "SEASONS AND MONSOON | SSC CHSL MAIN 2026 | HOT TOPICS BY PARMAR SSC"
+ ],
+ "UjmtJmpP4Bo": [
+  "2026-10-04",
+  "PARMAR SSC",
+  "SSC GK 2027 | MAKING OF CONSTITUTION | POLITY LEC-1 | PARMAR GK 5.0"
+ ],
+ "sMxjg9MW87s": [
+  "2026-06-26",
+  "PARMAR CLIPS",
+  "FUNDAMENTAL RIGHTS - PART III (ARTICLES 12 - 35) | POLITY | SSC CGL 2026 | PARMAR SSC"
+ ],
+ "DmfYpLUHpr8": [
+  "2026-04-02",
+  "PARMAR CLIPS",
+  "FUNDAMENTAL DUTIES (मौलिक कर्तव्य) | SSC CHSL MAINS 2026 | POLITY HOT TOPICS | PARMAR SSC CLIPS"
+ ],
+ "XeEjE4vDnss": [
+  "2026-06-16",
+  "SSC SEVA",
+  "Parliament for SSC CGL | SSC CGL Polity Most Important Class | SSC CGL GK GS By Surya Sir"
+ ],
+ "8XaLtT_3RaE": [
+  "2026-06-21",
+  "PARMAR CLIPS",
+  "PANCHAYATI RAJ | INDIAN POLITY | SSC CGL 2026 | PARMAR SSC"
+ ],
+ "eUtG8mbsZXs": [
+  "2026-09-13",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 : INFLATION | IMPORTANT CONCEPTS YOU MUST REVISE"
+ ],
+ "QrJPCY6GxlM": [
+  "2026-03-17",
+  "PARMAR SSC",
+  "MOTION | SSC PHYSICS LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR"
+ ],
+ "U2fHpAnmLhU": [
+  "2026-08-19",
+  "PARMAR CLIPS",
+  "SSC STENO 2026 | LIGHT: REFLECTION & REFRACTION | PARMAR SIR"
+ ],
+ "AqMl6ZySGu8": [
+  "2026-08-26",
+  "PW Class 9 - NEEV",
+  "Journey Inside The Atom ONE SHOT🔥 | Class 9th | Akshay Sir"
+ ],
+ "-ZZou-TI30Q": [
+  "2026-12-25",
+  "PARMAR CLIPS",
+  "SSC CGL MAINS 2026 | DALTON'S ATOMIC THEORY | GK/GS RAPID REVISION SERIES | PARMAR SIR"
+ ],
+ "PSoL_URbbrk": [
+  "2026-02-12",
+  "PARMAR SSC",
+  "CELL | BIOLOGY LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR"
+ ],
+ "zILBVG654v4": [
+  "2026-05-13",
+  "PARMAR CLIPS",
+  "TYPES OF FOOD CHAIN | SSC GD SCIENCE HOT TOPICS | IMPORTANT FOR SSC CGL, RAILWAY NTPC EXAMS 2026"
+ ],
+ "_G8xV9QSP0w": [
+  "2026-09-23",
+  "PARMAR SSC",
+  "SSC EXAMS 2026 | FOLK DANCES ONE SHOT | STATIC GK"
+ ],
+ "wp4JNkmnDnM": [
+  "2026-09-29",
+  "PARMAR SSC",
+  "SSC CGL 2026 | SPORTS PYQs | GK HOTSHOT"
+ ],
+ "koXK-E7DihY": [
+  "2026-04-12",
+  "PARMAR SSC",
+  "ALL BOOKS AND AUTHORS QUESTIONS ASKED BY SSC IN 2025 (NEW PATTERN) | STATIC GK"
+ ],
+ "QwWl4nen9ro": [
+  "2026-08-15",
+  "PARMAR SSC",
+  "GOVERNMENT SCHEMES | CURRENT AFFAIRS SHOT SERIES |  SSC CGL, CHSL, AND ALL EXAMS"
+ ],
+ "3XTgdtuig4E": [
+  "2026-08-20",
+  "PARMAR SSC",
+  "GOVERNMENT SCHEMES PART-2 | CURRENT AFFAIRS SHOT SERIES |  SSC CGL, CHSL, AND ALL EXAMS"
+ ],
+ "GDUBixTXJXY": [
+  "2026-07-27",
+  "PARMAR SSC",
+  "SSC CURRENT AFFAIRS SHOT | SPACE MISSION | SSC CGL, CHSL, AND ALL EXAMS"
+ ],
+ "3AwGNMWWxd8": [
+  "2026-09-22",
+  "PARMAR SSC",
+  "SSC CGL 2026 | TOP 169 QUES OF SPACE MISSIONS | GK HOTSHOT"
+ ],
+ "QryWib2Il1k": [
+  "2026-06-05",
+  "OneShot SSC",
+  "One Shot : Complete COMPUTER  | कंप्यूटर | आसान भाषा में For SSC, DELHI POLICE, CPO, Railways  exams"
+ ],
+ "fOnBtzpZYr0": [
+  "2026-10-10",
+  "Coding Mentor",
+  "Input Output Devices| SSC CGL | Computer Fundamentals Lecture 2  #ssccgl #ssccgl2026"
+ ],
+ "-Xc7Qlw3PPU": [
+  "2026-05-04",
+  "CS Engineering Gyan",
+  "Lec 16 - RAM vs ROM – What’s the Real Difference?  | Easy Explanation for Beginners"
+ ],
+ "QNzRAvaT9R4": [
+  "2026-02-27",
+  "Infomax Computer Academy",
+  "Types of File and Extensions क्या होते हैं? | File Types in Computer | Computer Basics in Hindi"
+ ],
+ "k_hDAsC7q1I": [
+  "2026-06-27",
+  "RBE Railway Exams",
+  "💻Computer 4.0 Class-7 | Operating System (ऑपरेटिंग सिस्टम) | Radhika Mam | SSC CGL| RRB NTPC"
+ ],
+ "CiKPmr3_VlE": [
+  "2026-01-07",
+  "RBE Revolution By Education",
+  "Keyboard Shortcuts| Computer 3.0 Practice Class-15| SSC & Railway Exams| Radhika Mam"
+ ],
+ "kSeyIRXElhM": [
+  "2025-12-07",
+  "PARMAR SSC",
+  "MS WORD ONE SHOT FOR DELHI POLICE / SSC CGL / CHSL"
+ ],
+ "3LKtYF4_n0M": [
+  "2026-07-02",
+  "RBE Railway Exams",
+  "💻Computer 4.0 Class-8 (Part-2) | MS Excel (एमएस एक्सेल) | Radhika Mam | SSC CGL | RRB NTPC Exam 2026"
+ ],
+ "gtgC6HZhXdA": [
+  "2026-01-04",
+  "RBE Revolution By Education",
+  "MS Excel & PowerPoint 365| Computer 3.0 Practice Class-13| SSC & Railway Exams| Radhika Mam"
+ ],
+ "7-7dD2MalpM": [
+  "2026-01-16",
+  "RWA SSC EXAMS",
+  "SSC CGL Mains 2025 | Computer Internet Class | CGL Mains Batch | Computer By Shivam Sir"
+ ],
+ "Q3R51uS5b14": [
+  "2026-11-30",
+  "RBE Revolution By Education",
+  "🌐Computer Practice-2 CGL & CHSL Mains 2022-25 Chapter-wise | Internet Browser, E-mail & Web | RBE"
+ ],
+ "GV886dC17A4": [
+  "2025-12-30",
+  "RWA SSC EXAMS",
+  "SSC CGL Mains 2025 | CGL Mains Computer Email Class | Mains Batch | Computer Shivam Sir"
+ ],
+ "plpeDUDXniM": [
+  "2026-12-06",
+  "RBE Revolution By Education",
+  "Computer Practice-4 CGL & CHSL Mains 2022-25 Chapter-wise | Networking & Cyber🔐Security | RBE"
+ ],
+ "7eQA3iVyjEw": [
+  "2026-10-05",
+  "S Chand Academy",
+  "Malware, Computer Viruses and Types | Computer | RRB NTPC Exam"
+ ],
+ "OAXCOwEfD5g": [
+  "2026-10-13",
+  "RBE Revolution By Education",
+  "Learn Typing Free | Zero से Top Speed तक | Best AI Typing Software unlocked| Shubham Sir"
+ ],
+ "jxJuL5iaDNk": [
+  "2025-11-03",
+  "SHUBHAM AGARWAL (AIR-16)",
+  "SSC CGL/CHSL Typing Test Complete Details 2025 | Speed, Accuracy, Errors Allowed & Preparation#ssc"
+ ],
+ "_7Qez-1h9ZI": [
+  "2026-08-03",
+  "EVEREST COACHING POINT",
+  "English Vocabulary Preparation Strategy | Learn Smarter, Remember Longer!"
+ ],
+ "F3l0ohKeKk4": [
+  "2026-01-10",
+  "PR ACADEMY",
+  "SSC GD 2026 English Grammar | Parts of Speech Most Expected Questions | Telugu Class | PR Academy"
+ ],
+ "SEwF0Nay6Rk": [
+  "2025-07-28",
+  "Lucky Channel - The True Channel",
+  "Nouns Part 1 | SSC & Banking English Grammar | Special Course | Tips and Tricks| Telugu| Sekhar Sir"
+ ],
+ "FCPJVCuMsvA": [
+  "2026-01-20",
+  "Harinath Vemula",
+  "Pronouns in English | Telugu Explanation | Easy Grammar for Kids"
+ ],
+ "wxUHijckY7U": [
+  "2026-12-22",
+  "Adda247 Telugu",
+  "English Score Booster 🔥 | Rule 1 – I Pronoun | English Grammar in Telugu"
+ ],
+ "JuYuTopqnQU": [
+  "2026-10-13",
+  "Adda247 Telugu : Bank, SSC & Railway",
+  "Articles Grammar Rules | English Grammar for Competitive Exams in Telugu | By Rambabu Sir"
+ ],
+ "iZZVpjjcJtU": [
+  "2026-08-29",
+  "Chandan Logics - TELUGU",
+  "Adjectives in English Grammar | Adjectives Tricks & Rules | AP/TG SI & Constable | Day 8"
+ ],
+ "aWuoxch_0B4": [
+  "2025-08-09",
+  "Lucky Channel - The True Channel",
+  "Adverbs Part 1 | Sekhar Sir Lucky Channel | SSC, Banking, IBPS, RRB, Railway English Grammar Telugu"
+ ],
+ "9bMzG6kBnIU": [
+  "2025-11-28",
+  "Svj Happy Family",
+  "1000+ English Verbs with Telugu Meaning | V1 V2 V3 V4 V5 | Complete A–Z Verb Forms | English Grammar"
+ ],
+ "Oe3ATLCRvG8": [
+  "2026-10-02",
+  "Vinayadharraju Prathikantam (Vinay)",
+  "12 Tenses in English Grammar in Telugu | Positive, Negative, Questions, WH-Que, Tags & Passive Voice"
+ ],
+ "NgWnaHt-Fwk": [
+  "2026-10-12",
+  "Adda247 Telugu : Bank, SSC & Railway",
+  "Conditional Sentences | English Grammar for Competitive Exams in Telugu | By Rambabu Sir"
+ ],
+ "_RJD9nCRu3E": [
+  "2026-08-13",
+  "Chary's English Academy",
+  "How to learn grammar part  prepositions for competitive exams."
+ ],
+ "dMhZEK1WouQ": [
+  "2025-05-18",
+  "English Mantra by PRAVEEN",
+  "Conjunctions in Telugu Boost Your Spoken English FAST #spokenenglishin45daysintelugu"
+ ],
+ "EJlk8neE8l8": [
+  "2026-06-01",
+  "SSC Telugu - Telugu Exams Prep",
+  "Subject Verb Agreement | Concept + Questions in Telugu | SSC Telugu"
+ ],
+ "lUHUURaT3dI": [
+  "2026-08-10",
+  "Chandan Logics - TELUGU",
+  "Subject Verb Agreement 2026 | Most Repeated Rules & Tricks | SSC, Bank, Police & Competitive Exams"
+ ],
+ "RKbTgtVjFxQ": [
+  "2026-07-16",
+  "EVEREST COACHING POINT",
+  "10 మార్కులు పక్కా!  ACTIVE VOICE & PASSIVE VOICE | One Shot Marathon | SSC  | BY Srinivasulu sir"
+ ],
+ "NxSQIQy4RQ0": [
+  "2026-06-10",
+  "SSC Telugu - Telugu Exams Prep",
+  "🔥COMPLETE NARRATION (CLASS - 1) | SSC MRE SERIES |  COMPLETE CONCEPT + PYQ'S IN TELUGU | SSC TELUGU"
+ ],
+ "e_n1T2yMMk4": [
+  "2026-05-27",
+  "EVEREST COACHING POINT",
+  "IRPL 2.0 FREE | Toughest English Error Detection Questions for SSC CGL 2026"
+ ],
+ "sgT1W5AVqdE": [
+  "2026-05-28",
+  "EVEREST COACHING POINT",
+  "IRPL 2.0 FREE | Toughest English Error Detection Questions for SSC CGL 2026 | Part-2"
+ ],
+ "7koKfJWh7uY": [
+  "2026-05-30",
+  "EVEREST COACHING POINT",
+  "IRPL 2.0 FREE | Toughest English Sentence Improvement Questions for SSC CGL 2026 | Part-1"
+ ],
+ "n0FQfiEAHKk": [
+  "2026-06-04",
+  "EVEREST COACHING POINT",
+  "IRPL 2.0 FREE | Toughest English Sentence Improvement Questions for SSC CGL 2026 | Part-2"
+ ],
+ "PWnDQCCsCkg": [
+  "2025-06-14",
+  "AMR GROUPS",
+  "SYNONYMS & ANTONYMS (PART-1) I With Telugu Explanation I Must for Job Aspirants I AMR Groups"
+ ],
+ "sdKDdXbkAsY": [
+  "2026-05-27",
+  "Esther Rani Manda",
+  "Homonyms DSC SA 2 English Syllabus Bat and bat explained in Telugu and English"
+ ],
+ "UKiKQxSBlys": [
+  "2026-02-15",
+  "Harinath Vemula",
+  "50 Most Important English Idioms with Telugu Meaning | Competitive Exams Special"
+ ],
+ "Yq6jTiwEVVQ": [
+  "2026-08-10",
+  "DO OR DIE CHANNEL",
+  "General English by Joseph Sir | One Word Substitutions in Telugu | English Vocabulary for all exams"
+ ],
+ "FPLFJm-ixRw": [
+  "2026-01-24",
+  "Harinath Vemula",
+  "Spelling Rules in English | Complete Guide Explained in Telugu for Students"
+ ],
+ "kLo3EEtV-CY": [
+  "2026-03-13",
+  "Adda247 Telugu",
+  "SSC English Classes 2026 in Telugu | Fill In The Blanks  | SSC English PYQs By Sampath Sir"
+ ],
+ "aMGmLjES9gI": [
+  "2026-04-27",
+  "T-SAT Network",
+  "General English - Para Jumbles | General Studies for All Competitive Exams | T-SAT"
+ ],
+ "Aro0fs9dKvE": [
+  "2025-09-08",
+  "EVEREST COACHING POINT",
+  "TARGET-SSC CGL 2025 | EDUQUITY PATTERN || READING COMPREHENSION CLASS-1 | English Rapid Revision"
+ ],
+ "Zt_pgEspvnE": [
+  "2026-09-12",
+  "PR ACADEMY",
+  "GENERAL STUDIES 2026 🔥 | REASONING | WORD CLASSIFICATION | MOST EXPECTED QUESTIONS | LIVE"
+ ],
+ "aR5lyB9Vawo": [
+  "2026-12-14",
+  "PythonLife",
+  "Number Series & Analogy Reasoning in Telugu | Easy Tricks, Shortcuts ."
+ ],
+ "jdqYBRxumHE": [
+  "2026-05-12",
+  "Ramesh Sir Maths Class",
+  "🎯 Number Series Tricks, Concepts, Shortcuts & PYQs | Reasoning Classes by Ramesh Sir"
+ ],
+ "prHQTp_IJds": [
+  "2026-04-13",
+  "Learn Daily",
+  "Reasoning Analogy Basics to Advanced 🚀 | Full Explanation (Telugu) |LEARN DAILY| Part-1|"
+ ],
+ "ZIu5OmQiwGo": [
+  "2026-04-12",
+  "SKY Academy Telugu",
+  "Coding Decoding Part 1 | Reasoning for SSC CGL, CHSL, RRB, AP High Court | Easy Tricks | తెలుగులో"
+ ],
+ "qCZb5FmD5-k": [
+  "2026-10-10",
+  "PR ACADEMY",
+  "Coding & Decoding Tricks in Telugu 🔥 | Reasoning Important Questions | APPSC, TGPSC, SI & Constable"
+ ],
+ "mr8R1sqwTh8": [
+  "2026-12-15",
+  "PythonLife",
+  "Directions & Distance Reasoning in Telugu | Complete Shortcuts & Practice Questions for Beginners"
+ ],
+ "7YjR9UnxcK0": [
+  "2026-01-05",
+  "Chandan Logics - TELUGU",
+  "Order & Ranking | Complete Concept + Best Short Tricks | No Pen No Paper | 100% Exam-Oriented"
+ ],
+ "rSSP-zGaN9w": [
+  "2026-07-30",
+  "Testbook Telugu",
+  "Order & Ranking Reasoning Tricks | Best Shortcuts for All Competitive Exams | SSC, Banking, Railway​"
+ ],
+ "MHa4OSdLkOM": [
+  "2026-08-25",
+  "Raptor Academy",
+  "Blood Relations 🔥 ఒక్కసారి నేర్చుకుంటే మర్చిపోరు! | Reasoning by Vijay Sir | SI & Constable 2026"
+ ],
+ "k0UIAaOJRYg": [
+  "2026-05-14",
+  "Ramesh Sir Maths Class",
+  "🔥 Syllogism Made Easy | Reasoning Tricks by Ramesh Sir | AP High Court Shortcut Tricks & PYQ"
+ ],
+ "bPSn8tvp7x0": [
+  "2026-11-08",
+  "Chandan Logics",
+  "MIRROR IMAGES | Non-Verbal Reasoning Tricks | Mirror Image Question Can you solve this in 10 seconds"
+ ],
+ "Zs8QAUlUUE0": [
+  "2026-05-20",
+  "Ramesh Sir Maths Class",
+  "🔥 Counting Figures Made Easy | AP High Court | Concepts + PYQs + Time Saving Tricks by Ramesh Sir"
+ ],
+ "kfFdMDx-2Zc": [
+  "2026-07-05",
+  "Testbook Telugu",
+  "SEATING ARRANGEMENT ONE SHOT IN TELUGU By Thirupathi Sir"
+ ],
+ "ja9Y7obYDH0": [
+  "2026-12-17",
+  "PythonLife",
+  "Word Formation & Dictionary Order in Telugu | Reasoning Shortcuts, Tricks & Practice Questions"
+ ],
+ "wSyFoEE8mR0": [
+  "2026-10-28",
+  "Adda247 Telugu",
+  "Indus Valley Civilization | Ancient History | AP DSC History Classes in Telugu | By Amruth Sir"
+ ],
+ "Xemwmkl3ip8": [
+  "2026-10-13",
+  "learn & conquer",
+  "మౌర్య సామ్రాజ్యం (Mauryan Empire) Complete Class | Ancient Indian History in Telugu | APPSC, SSC CGL"
+ ],
+ "yLohdJdPmX4": [
+  "2026-10-14",
+  "learn & conquer",
+  "మౌర్య సామ్రాజ్యం-2 (Mauryan Empire) Complete Class | Ancient Indian History in Telugu | APPSC, SSC"
+ ],
+ "_oj6u5b92iY": [
+  "2026-10-10",
+  "Target Jobs Telugu",
+  "APPSC Group 1 Medieval History 🔥 Tough Questions & Answers | Telugu"
+ ],
+ "don6UITaw-w": [
+  "2025-03-04",
+  "PR ACADEMY",
+  "RRB NTPC Live Class | Modern History | British Act & Policies | Complete Concept in Telugu |"
+ ],
+ "BvT5mE0s4UE": [
+  "2026-07-26",
+  "SRM TUTORS",
+  "India’s Freedom Struggle 1900–1947 | భారత స్వాతంత్ర్య ఉద్యమం ముఖ్యమైన ప్రశ్నలు | History GK Telugu"
+ ],
+ "XMia-UbjKYk": [
+  "2026-06-19",
+  "Chandan Logics - TELUGU",
+  "Indian Freedom Movement  | Non-Cooperation, Civil Disobedience & Quit India Movement | History"
+ ],
+ "Tua8S9gfFJo": [
+  "2026-01-23",
+  "MANA TELUGU COMPETITIVE",
+  "WORLD HISTORY  IN TELUGU FOR UPSC #upsctelugu"
+ ],
+ "ZS_LgoaOUU8": [
+  "2026-01-30",
+  "Vedantu Telugu 8,9 & 10",
+  "Learn Map Pointing in 13 Minutes! | Class 10 AP/TG Social 🗺️| Rupesh Sir"
+ ],
+ "w9FZ2PYMJNg": [
+  "2025-07-15",
+  "Shikara IAS Academy",
+  "Manjeera River Geography Explained in Telugu | TSPSC Group 1 & 2 Classes | Telangana Rivers"
+ ],
+ "yCqlJ4YIZkg": [
+  "2025-06-16",
+  "Shikara IAS Academy",
+  "Northeast Monsoon of Andhra Pradesh | AP Geography for Group 1 & Group 2 | APPSC"
+ ],
+ "7iIs20ocoYw": [
+  "2026-08-14",
+  "Vignana Shaala",
+  "INDIAN POLITY: CONSTITUENT ASSEMBLY AND CREATION OF CONSTITUTION | TELUGU & ENGLISH"
+ ],
+ "GP3zIsIzGgw": [
+  "2026-03-11",
+  "DO OR DIE CHANNEL FOR AP",
+  "Fundamental Rights vs Fundamental Duties | Article 51A Explained Simply | Indian Polity"
+ ],
+ "18PY98vkPxA": [
+  "2026-04-27",
+  "Aspirant Manju",
+  "🚀 Lok Sabha Concepts Made Easy | For All Competitive Exams"
+ ],
+ "GeIz8l1-1gc": [
+  "2026-10-22",
+  "gadu rambabu",
+  "Group-2 Polity | UNIT-5 (PART-2) | Complete Explanation of Panchayati Raj Articles | Indian Const..."
+ ],
+ "kFHgFONakco": [
+  "2026-06-26",
+  "Chandan Logics - TELUGU",
+  "Indian Economy | Inflation & Unemployment Complete Chapter | Types, Causes, Effects & Solutions"
+ ],
+ "4m1zfZ3i29E": [
+  "2025-09-04",
+  "learn xpress",
+  "🚨MOTION FULL CLASS| PHYSICS |FOR ANY EXAM 🔥"
+ ],
+ "5icVnkBh2BE": [
+  "2026-03-05",
+  "Vedantu Telugu 8,9 & 10",
+  "Atoms and Molecules One-Shot in 30 Mins! 🔥 Class 9 Chemistry | AP/TS | Suhel Sir"
+ ],
+ "trVlD4kTIGM": [
+  "2025-07-03",
+  "Epitome Police Academy",
+  "Cell Biology Concepts Part 1 in Telugu | SI Exam Preparation | by Ganesh Sir #scienceandtechnology"
+ ],
+ "aQzcdb9qtiI": [
+  "2026-07-15",
+  "omega IAS study circle",
+  "Books and It's Authors Current affairs|2026|Omega IAS study circle"
+ ],
+ "XBEBurc9Xzk": [
+  "2026-10-09",
+  "VGACADEMY APPSC AND TSPSC CIVIL ENGINEERING",
+  "Government Schemes & Policies Current Affairs 2026 | Video 5 | TGPSC AEE, HMWSSB, APPSC | Telugu"
+ ],
+ "VzmFj2mGhw0": [
+  "2026-10-09",
+  "VGACADEMY APPSC AND TSPSC CIVIL ENGINEERING",
+  "Government Schemes & Policies Current Affairs 2026 | Video 6 | TGPSC AEE, HMWSSB, APPSC | Telugu"
+ ],
+ "3ukK0x-0GVY": [
+  "2026-04-04",
+  "PythonLife",
+  "Computer Basics in 4 Hours Telugu | Fundamentals of Computers for Beginners | Cs Basics in Telugu"
+ ],
+ "0hIgYOvwAZQ": [
+  "2026-08-24",
+  "Swaroop Talks",
+  "Block Diagram of a Computer in Telugu | CPU, ALU, Input & Output Devices"
+ ],
+ "nrWAASyz31M": [
+  "2026-01-03",
+  "Shiva Tutorials",
+  "Computer class – 13 | What is File | Types of Files | File Name & Extension | Computer Basics Telugu"
+ ],
+ "vhNWGScsZ8g": [
+  "2025-03-06",
+  "Prathap Varma",
+  "Computer Training Course 2025 Telugu |Class 1| Learn Computer Basics | How to Use Computer or Laptop"
+ ],
+ "NStw4FCnElM": [
+  "2026-03-07",
+  "Shiva Tutorials",
+  "Computer Basic Shortcut Keys in Telugu | Computer Class, 22 | Keyboard Shortcuts in Telugu"
+ ],
+ "e9fiJXE_90g": [
+  "2026-07-07",
+  "Venki Tally Tech",
+  "MS Word Complete Course in Telugu | Basic to Advanced | Full Course in 2 Hours 27 Minutes"
+ ],
+ "8HeDETJfKiQ": [
+  "2026-02-02",
+  "Bharath Reddy",
+  "MS Excel Full Course in Telugu [Day 1] - Basics for Beginners & Job Seekers"
+ ],
+ "_PxJfz6z53s": [
+  "2026-08-16",
+  "Computers adda",
+  "✅ Ms-Excel 2026 Telugu Tutorials ||  Ms-Excel Basic to Adv Classes in Telugu || Computersadda App"
+ ],
+ "N2JAR0M51gI": [
+  "2025-05-13",
+  "Telugu Tech Den",
+  "Learn PowerPoint Animations & Slide Transitions in Telugu | Animation Pane Explained"
+ ],
+ "c2peyORg4cM": [
+  "2026-02-22",
+  "Tharun Telugu Tech",
+  "Internet ఎలా తాయారు చేస్తారు? | How the Internet Created? | Explained Simply In Telugu"
+ ],
+ "i9gxv2VkypQ": [
+  "2026-07-18",
+  "Shiva Tutorials",
+  "How to Create Gmail Account in Computer in Telugu | Pc/Laptop | Google Account | Computer Class, 38"
+ ],
+ "nzp75BQsyfo": [
+  "2026-10-25",
+  "College Coders",
+  "Computer Networks Full Course in Telugu | Networking tutorial in telugu | 6 Hours One Shot"
+ ],
+ "P5t61TKFKrg": [
+  "2025-09-19",
+  "PRASANTH (Preventive officer) - Telugu",
+  "\"Typing Test for SSC CGL 2025 | DEST Practice & Speed Boost”(In Telugu)#sscintelugu#ssc#typing"
+ ],
+ "Afnt_rLHUAk": [
+  "2026-06-16",
+  "Simple English  with Ahmed",
+  "Learn English Letters and Their Sounds from Scratch | ABC Phonics | English Alphabet for Beginners"
+ ],
+ "y61HqO5m1U4": [
+  "2026-04-19",
+  "Mr. English Channel",
+  "Learn English With Words You Use Every Day | Real Life Vocabulary for Beginners | English Podcast"
+ ],
+ "BwJXdmtAGao": [
+  "2026-07-16",
+  "BBC Learning English",
+  "Build better vocabulary with prefixes: Live English Class"
+ ],
+ "u0TEdMVLfdA": [
+  "2026-01-14",
+  "English with Jennifer",
+  "English Grammar Basics: Parts of Speech Explained"
+ ],
+ "_B-5MPjhv-0": [
+  "2026-01-03",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL English 2026 | Grammar - Nouns Part 1 | Foundation Course 4.0 Demo Class | Oliveboard"
+ ],
+ "c7Dp77UFoRY": [
+  "2026-09-02",
+  "English Evolution Step 1",
+  "Personal Pronouns in English - Subjects | A1 Beginner."
+ ],
+ "FS_-ANGZMpg": [
+  "2026-08-26",
+  "English with Jennifer",
+  "English Grammar for Beginners | Easy Practice Using Articles (a, an, the)"
+ ],
+ "kOPUQHnitB4": [
+  "2026-01-17",
+  "Adam's English Lessons · engVid",
+  "The Complete Guide to ADJECTIVES in English"
+ ],
+ "4aP2bgJHvLU": [
+  "2026-01-21",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL English Demo Class 2026 | Grammar - Adverbs Part 1 | English Medium | SSC CGL Preparation"
+ ],
+ "AWs-WJpIXa0": [
+  "2026-09-14",
+  "Talk Emma",
+  "100 Essential English Verbs for Daily Conversation | Action, State & Linking Verbs"
+ ],
+ "qN4qoSvqOoY": [
+  "2026-08-08",
+  "English with Lucy",
+  "Master ALL English Verb Tenses (The Easiest Method!)"
+ ],
+ "S-H34yP1Vhs": [
+  "2025-07-09",
+  "Learn English | Let's Talk - Free English Lessons",
+  "Master All 4 Past Tenses in 10 Minutes!  English Grammar Lesson | Best Way To Learn English Tenses"
+ ],
+ "ykNvh2157eo": [
+  "2026-06-25",
+  "POC English",
+  "All English Conditional Sentences Explained in 9 Minutes"
+ ],
+ "JHtzRTE6Cro": [
+  "2026-05-30",
+  "Duarte Business English",
+  "English Prepositions Made Easy | FULL Grammar Masterclass + QUIZ"
+ ],
+ "O_0PSsUie6I": [
+  "2026-04-06",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL English Class 2026 | Preposition Practice Set 1 | Crash Course 2.0 Demo (English Medium)"
+ ],
+ "mtz9BZT7Y74": [
+  "2026-10-09",
+  "Pro English Lab",
+  "Master Conjunctions in English | All 3 Types Explained with Easy Examples | English Grammar"
+ ],
+ "Af-Ox-dqKSo": [
+  "2026-05-13",
+  "Arnel's Everyday English",
+  "Subject-Verb Agreement in English | from Beginner to Advanced"
+ ],
+ "cTqpsmWW0Gg": [
+  "2026-09-15",
+  "English with Altaf",
+  "What are Modal Verbs? A Simple Guide to Using Modal Verbs in English Grammar"
+ ],
+ "ruJzAYO5z8k": [
+  "2026-09-22",
+  "Speak English with J & May",
+  "Passive Voice in English: Everything You Need to Know in 15 Minutes"
+ ],
+ "BRvNblPsVaQ": [
+  "2026-02-28",
+  "Talk Emma",
+  "How to Use Direct & Indirect Speech in English | Reported Speech Made Easy | For B1–B2 Learners"
+ ],
+ "ANXhirQYrO4": [
+  "2026-08-05",
+  "SSC Coaching by Oliveboard",
+  "Error Detection - Set 1 | English | Revision & Practice | SSC CGL 2026"
+ ],
+ "_hw-p5R2WpQ": [
+  "2026-05-06",
+  "SSC Coaching by Oliveboard",
+  "Sentence Improvement & Phrase Replacement - Part 1 | SSC CGL CHSL CPO MTS 2026 English"
+ ],
+ "uC8Ku8_GuS4": [
+  "2026-08-25",
+  "Learn Easy English",
+  "SYNONYMS vs ANTONYMS ✅ | All you need to know! | Meanings, sentences & full list of 300+ examples"
+ ],
+ "XBm_NxPaFLg": [
+  "2026-08-07",
+  "Maya and Mary",
+  "Homophones for Kids 🔊 Same Sound, Different Meanings! | Easy English Words"
+ ],
+ "0nFaa2V9Zpg": [
+  "2026-01-11",
+  "Learn English | Let's Talk - Free English Lessons",
+  "Advanced English Idioms | 10 Must-Know Phrases For Fluent English Speakers | English With Ananya"
+ ],
+ "h5A760AsQt8": [
+  "2026-01-19",
+  "SSC Coaching by Oliveboard",
+  "SSC CGL Reasoning Demo Class 2026 | Number Series Part 1 | SSC CGL Reasoning Preparation 2026"
+ ],
+ "bTUG6HgoLUU": [
+  "2026-04-11",
+  "SSC Railways Coaching [English Medium]",
+  "Analogy | Mixed Practice | SSC CGL Reasoning 2026 | English Medium"
+ ],
+ "1_g5swb56yY": [
+  "2026-07-20",
+  "Bank Exams English Medium Oliveboard",
+  "Coding Decoding New Pattern Questions | Reasoning Foundation | English Medium | Oliveboard"
+ ],
+ "IbKm3gKSSX4": [
+  "2026-06-05",
+  "SSC Railways Coaching [English Medium]",
+  "Direction Sense - SSC CGL Crash Course - New Batch Demo Class | SSC CGL 2026"
+ ],
+ "KwYPUwM38Jc": [
+  "2026-07-29",
+  "Bank Exams English Medium Oliveboard",
+  "Ranking & Ordering | Reasoning Foundation Batch | English Medium | Oliveboard"
+ ],
+ "7h61toowqls": [
+  "2026-06-19",
+  "SSC Railways Coaching [English Medium]",
+  "Order and Ranking | Reasoning | Revision & Practice | SSC CGL CHSL MTS 2026"
+ ],
+ "p1H2L1hZjxw": [
+  "2026-06-15",
+  "Bank Exams English Medium Oliveboard",
+  "Syllogism | Rules and Basic Keywords | REASONING Foundation Batch | Banking & Insurance Exams"
+ ],
+ "WeWXPNXmSVo": [
+  "2026-08-10",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL 2026 | Venn Diagram | Reasoning Free Class | SSC CGL Practice Course | Oliveboard"
+ ],
+ "qdPoD15h3ZU": [
+  "2026-05-07",
+  "SSC Railways Coaching [English Medium]",
+  "SSC Selection Post Reasoning Practice Set 2026 | Counting of Figures | Crash Course Demo Class"
+ ],
+ "ryCGXiIPlRI": [
+  "2025-11-19",
+  "SSC Railways Coaching [English Medium]",
+  "SSC CGL/CHSL/MTS 2025-26 | Social/Emotional Intelligence & Ethical Dilemma Part 1| By Marut Sir"
+ ],
+ "LQ3NNdM-XN4": [
+  "2026-04-06",
+  "Drishti IAS : English",
+  "Indus Valley Civilization, Mauryan Architecture | History | Prelims 2026 | Drishti IAS English"
+ ],
+ "E9sCwLAweJE": [
+  "2026-01-05",
+  "Drishti IAS : English",
+  "How Arthashastra Shaped the Mauryan Empire? | Saptang Theory | History | UPSC | Drishti IAS English"
+ ],
+ "ucFZyUDJ3n4": [
+  "2026-02-23",
+  "Entire History hub",
+  "World War 1: The Full History 1914 to 1918 (Complete Story in Hindi)"
+ ],
+ "UzL4DipJ7QU": [
+  "2026-03-15",
+  "Drishti IAS",
+  "NCERT Foundation Series | World Geography Map-Based PYQs | UPSC | Drishti IAS"
+ ],
+ "k1GF5s9hfsA": [
+  "2026-01-30",
+  "Drishti IAS",
+  "River Systems in India | Source, Drainage Basin and Types of Rivers | UPSC | Drishti IAS"
+ ],
+ "6Q7g-NnAGME": [
+  "2026-05-04",
+  "Ravi Aditi Classes",
+  "India & Neighbouring Countries in English | Indian Geography Gk Question For SSC, UPSC, Railway Exam"
+ ],
+ "FEWU_F3qzYs": [
+  "2026-03-18",
+  "Drishti IAS",
+  "Earthquakes, Volcanoes and Tsunami Explained | UPSC Geography | Drishti IAS"
+ ],
+ "7LtKuIpYIEE": [
+  "2026-04-08",
+  "Drishti IAS",
+  "ITCZ Explained: Indian Monsoon & Pressure Belts | UPSC | Geography | Drishti IAS"
+ ],
+ "ik6xKBdHbxs": [
+  "2026-12-16",
+  "Drishti IAS : English",
+  "Fundamental Duties Explained | Article 51A  | Polity | UPSC | Drishti IAS English"
+ ],
+ "s0p4SCg3cA8": [
+  "2026-02-08",
+  "Drishti IAS",
+  "Parliamentary Procedures Explained | Question Hour | Zero Hour | Motion | UPSC | Drishti IAS"
+ ],
+ "AMEoOyOuRvA": [
+  "2026-04-29",
+  "Drishti IAS : English",
+  "Women & Panchayati Raj Explained | Social Justice | Drishti IAS English #WomenInPanchayatiRaj"
+ ],
+ "b6VihVWdNGg": [
+  "2026-04-02",
+  "Drishti IAS : English",
+  "Economy MCQs Revision | Core Inflation | Engel’s Law | Consumer Price Index | Drishti IAS English"
+ ],
+ "XmMeDxLdLuk": [
+  "2026-01-08",
+  "Chandan Logics - English",
+  "Light (Physics) | Complete Concept + MCQs | General Science | One-Shot Revision"
+ ],
+ "zMfs-3xQjpg": [
+  "2026-06-23",
+  "SSC Railways Coaching [English Medium]",
+  "Biology: Cell - The Unit of Life | SSC CGL & Railway Exams 2026 | General Science"
+ ],
+ "u9Gp2d3MU4Q": [
+  "2026-03-13",
+  "Drishti IAS",
+  "Environment and Ecology | Ecosystem | UPSC Prelims 2026 | Episode 1 | Drishti IAS"
+ ],
+ "V6DehyWqZ5k": [
+  "2026-03-19",
+  "Drishti IAS : English",
+  "Important Government Schemes for UPSC Prelims 2026 | Ministry of Agriculture | Drishti IAS English"
+ ],
+ "IQEfsEZ7pBY": [
+  "2026-03-31",
+  "Drishti IAS",
+  "Space Technology for UPSC Prelims 2026 | Launch Vehicles, Orbits & Cryogenic Engine | Drishti IAS"
+ ],
+ "WGR0AFFaxwE": [
+  "2025-07-24",
+  "Digital Trail Guide",
+  "Computer Basics for Absolute Beginners 🖥️ Step-by-Step Tutorial"
+ ],
+ "WyQGeX3qE9Q": [
+  "2026-03-22",
+  "Tech Pulse Labs",
+  "Input and Output Devices Explained | Computer Basics for Beginners"
+ ],
+ "v9krdfj5Su8": [
+  "2025-09-16",
+  "Computer Tech Academy",
+  "RAM vs ROM | Difference Between RAM & ROM in Computer Fundamentals | Computer Tech Academy"
+ ],
+ "krcmIa0nOL8": [
+  "2026-10-08",
+  "Presley's Digital Kitchen",
+  "File Types & Extensions Explained | .PDF, .JPG, .DOCX, .EXE & More | Lesson 7"
+ ],
+ "S7jmczTh41M": [
+  "2026-10-08",
+  "Digital Dreams ICT Academy",
+  "How to Use a Windows Computer: Complete Beginner’s Guide"
+ ],
+ "8makBUgQs2Y": [
+  "2026-10-06",
+  "Brett In Tech",
+  "20 Useful Keyboard Shortcuts You Need to Know! (Windows) 2026"
+ ],
+ "c_Y7tWPj1ag": [
+  "2025-06-16",
+  "Raza Digital Academy",
+  "Microsoft Word Tutorial for Beginners 2026 | Step-by-Step Guide in Simple English | Ms Word tutorial"
+ ],
+ "Ai0MV7twEBE": [
+  "2026-03-30",
+  "Kevin Stratvert",
+  "How to Use Excel for Beginners in 10 Minutes"
+ ],
+ "Eeurp5vpCrc": [
+  "2026-03-12",
+  "PowerPoint Studio | SlideWhizz",
+  "PowerPoint Tutorial for Beginners 2026 - Everything You Need to Know"
+ ],
+ "9uvbcsUF6vo": [
+  "2026-06-11",
+  "Érika Melo",
+  "Email for Beginners: Learn in 10 Minutes"
+ ],
+ "3rfLhqRrBn0": [
+  "2026-10-16",
+  "Sunny Dimalu The Cyborg",
+  "Animated Computer Networks Full Course For Beginners (4.5 Hours) | OSI, TCP/IP, DNS & more"
+ ],
+ "3mWsKH2513U": [
+  "2025-10-20",
+  "explain dot exe",
+  "Every Computer Virus Explained As Easily As Possible For Beginners"
+ ],
+ "MHJrCZtzKkI": [
+  "2026-08-19",
+  "Anson Alexander",
+  "How to Type Without Looking at the Keyboard"
+ ],
+ "Wg0RwwZMM88": [
+  "2026-07-28",
+  "Your Tech Girl",
+  "Improve Your Typing Speed & Accuracy | Interactive Practice Platform"
+ ],
+ "O6kBwWhFUYs": [
+  "2026-10-02",
+  "PARMAR SSC",
+  "SSC CGL 2026 | MEAN, MEDIAN AND MODE IN DI | MATHS HOTSHOT"
+ ],
+ "gmpM__rNPwc": [
+  "2026-07-21",
+  "Artificial Intelligence by SIS",
+  "Part 2: Variance, S.D., Moments, Skewness & Kurtosis in Statistics in Hindi"
+ ],
+ "U5Akio8LmXs": [
+  "2026-08-13",
+  "INSIGHTS STATISTICS ACADEMY",
+  "🔥 Correlation & Regression Problems | Most Important Questions for APPSC & TGPSC | ASO/MPSO 2026"
+ ],
+ "0o1JNFw3sQw": [
+  "2026-02-28",
+  "Abhas Saini Maths",
+  "PROBABILITY FULL CONCEPT | TOP 15 QUESTIONS | LATEST PYQ MUST FOR CHSL MAINS AND CGL MAINS #sscmaths"
+ ],
+ "iPDPELa8HDc": [
+  "2026-08-18",
+  "Statistics by Punam",
+  "SAMPLING - Complete Course in 3 Hours | Sampling in Statistics| ONE SHOT VIDEO| Statistics by Punam|"
+ ],
+ "cp9SL1gpQIQ": [
+  "2026-01-28",
+  "Statistics by Punam",
+  "Analysis of Variance (ANOVA)|ONE SHOT VIDEO|Solved examples|Competitive exams|Statistics by Punam|"
+ ],
+ "kkVZn-DP7O4": [
+  "2026-10-29",
+  "Maths Mania",
+  "Bayes’ Theorem Without Formulas 🔥 | SSC CGL Mains 2026 | Probability Made EASY!"
+ ],
+ "pMfiLA_eESs": [
+  "2026-07-23",
+  "Statistics Curiosity",
+  "Normal Distribution Moments Solved Question | CSIR NET & IIT JAM Stats MCQ"
+ ],
+ "9-NJ4GAQY98": [
+  "2026-07-23",
+  "The Economics Guru",
+  "Index Number (निर्देशांक) | Meaning, Definition & Importance l Formula | Statistics Lecture 28"
+ ],
+ "u5FzknAoc68": [
+  "2026-08-03",
+  "The Last Bench Teacher",
+  "The Ultimate Guide to Accounting for SSC CGL AAO | Lecture 3"
+ ],
+ "x5rht6osSZw": [
+  "2026-06-04",
+  "GKPro Academy - CA Prep",
+  "Accounting Process & Double Entry System | CA Foundation Accounting Lecture 12"
+ ],
+ "rRQT59LkJN4": [
+  "2026-08-10",
+  "AR Parwaaz Academy",
+  "Ledger in Accounting ✅ | FAA 2026 | Complete Theory Revision + MCQ Practice | JKSSB FAA 2026 |"
+ ],
+ "n_b-rMfwbR8": [
+  "2026-08-25",
+  "CWG for BCom",
+  "Trial Balance in One Shot | Financial Accounting chapter 6 | BCOM/BBA Sem 1st | CWG for BCOM"
+ ],
+ "08vtoJEbMGw": [
+  "2025-10-01",
+  "CA Wallah by PW",
+  "CA Foundation Accounting: Bank Reconciliation Statement | Free Chanakya 3.0 | CA Manish Mahajan Sir"
+ ],
+ "CHMO98Po3qo": [
+  "2026-09-08",
+  "The Last Bench Teacher",
+  "Final Accounts Complete/ Trading, P&L & Balance Sheet | AAO Lecture Series 17"
+ ],
+ "g6R2BCukkLg": [
+  "2026-05-15",
+  "GCA",
+  "Trading Account | Profit & Loss Account | Balance Sheet | Final Accounts"
+ ],
+ "pVAMMz3kH9Q": [
+  "2026-10-05",
+  "nc study",
+  "Capital Expenditure vs Revenue Expenditure | Easy Trick & Examples | BBA/BBM Financial Accounting"
+ ],
+ "Otu-bM9M86Q": [
+  "2026-03-12",
+  "Deeceeline CA",
+  "Depreciation Accounting | Part 1 | Accounting | CA Foundation | Aarambh Series"
+ ],
+ "0iwjHXsTAo4": [
+  "2026-08-20",
+  "The Last Bench Teacher",
+  "SSC CGL AAO Paper 3: Master Inventory Valuation in Minutes"
+ ],
+ "qUYDBXG1cGg": [
+  "2026-06-25",
+  "Gyan आश्रम Commerce - Hindi Medium",
+  "Class 12 Accounts Chapter 1 | Not for Profit Organisation Numericals | Lec-05 | Vijay Sir"
+ ],
+ "M7z-Q1RmguI": [
+  "2026-04-26",
+  "CA Wallah by PW",
+  "CA Foundation Accounting: Bills of Exchange & Promissory Notes | Accounts | CA Manish Mahajan"
+ ],
+ "_2YaSDV_4G4": [
+  "2026-01-08",
+  "NEX Edu Classes | Calcutta University",
+  "Self Balancing Ledger | BCom Semester 1 CCF | FA | Calcutta University | One Shot Marathon 2026"
+ ],
+ "78Rst1c2gZA": [
+  "2026-09-20",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 POLITY CLASS | CONSTITUTIONAL BODIES FOR CGL, CHSL & CPO 2026 | POLITY BY ARUN SIR"
+ ],
+ "NaoV4yOiCdM": [
+  "2026-08-25",
+  "B.Com Wallah by PW",
+  "Scarcity, Opportunity Cost & PPC | Micro Economics | B.Com Foundation | B.Com 2026"
+ ],
+ "WEdESDw8rTQ": [
+  "2026-07-12",
+  "Allrounder GS",
+  "Demand & Supply | मांग एवं पूर्ति | SSC CGL/CHSL | Theory + MCQs"
+ ],
+ "JIj36_X5cB8": [
+  "2026-09-18",
+  "PARMAR SSC",
+  "ELASTICITY OF DEMAND | SSC SELECTION POST & CGL 2026 | ECONOMICS HOTSHOT"
+ ],
+ "k4lroTU2z7Y": [
+  "2026-07-26",
+  "PW Commerce Wallah Class 11",
+  "Consumer Equilibrium Class 11🔥| Class 11 Economics One Shot🎯| PW Commerce Wallah"
+ ],
+ "hT8cLr2LV1s": [
+  "2025-06-30",
+  "PW Commerce Wallah Class 11",
+  "Consumer Equilibrium Class 11 | Class 11 Economics One Shot🎯| Pace Commerce"
+ ],
+ "oXZqKb2-uag": [
+  "2026-02-25",
+  "Siddhi Prep",
+  "Economics for SSC 2026 (Part 3) | Production, Cost & Market Structures | GS ASTRA Series"
+ ],
+ "y-9JeJ913Mw": [
+  "2026-04-01",
+  "ECOHOLICS - Largest Platform for Economics",
+  "Market Structures for Indian Economic Service 2026 | Perfect Competition, Monopoly & Answer-Writing"
+ ],
+ "Lzo2h9MH1UI": [
+  "2026-05-19",
+  "Gs by vishnu sir",
+  "Complete Indian Economy | Agriculture and Allied Sectors | Indian Economy One Shot"
+ ],
+ "KoPJvHpaqw8": [
+  "2026-09-12",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 : NATIONAL INCOME | MOST IMPORTANT ECONOMICS TOPIC"
+ ],
+ "O8gkpm0AS3U": [
+  "2026-09-21",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 | Poverty Line | MOST EXPECTED Questions | Economics Revision"
+ ],
+ "-m6wWeIRxPY": [
+  "2026-07-02",
+  "Adda247 SSC CGL",
+  "SSC CGL 2026 ECONOMICS CLASS | UNEMPLOYMENT MCQs | SSC CGL, CHSL & CPO ECONOMICS PYQ | BY ARUN SIR"
+ ],
+ "RI2ytROdN50": [
+  "2026-09-17",
+  "PARMAR CLIPS",
+  "LPG Reforms 1991 Explained in 60 Seconds | SSC CGL Economics"
+ ],
+ "sB2WxO6u7Wo": [
+  "2026-03-13",
+  "PARMAR CLIPS",
+  "MONEY AND BANKING | RRB NTPC ECONOMICS HOT TOPICS | SSC CGL, CHSL, MTS, GD GK | PARMAR SSC CLIPS"
+ ],
+ "cGc_ytRU10c": [
+  "2026-09-05",
+  "CA Parag Gupta",
+  "Government Budget Class 12 Economics ONE SHOT 🔥 | Macroeconomics | CBSE Board 2027"
+ ],
+ "SfR6bvDVeq4": [
+  "2026-02-01",
+  "PARMAR SSC",
+  "BUDGET 2026-2027 IN A GLIMPSE | FOR SSC & ALL GOVT. EXAMS"
+ ],
+ "8UTPivx5G14": [
+  "2026-12-04",
+  "SANSKRITI IAS",
+  "What Is E-Governance? | Role of ICT in Governance Explained | By- CBP Srivastava Sir"
+ ],
+ "JnhDK2chWEk": [
+  "2026-01-27",
+  "CodeLucky",
+  "Organizing Data: Frequency Distributions (Statistics for Beginners)"
+ ],
+ "OmCPPHa9zHY": [
+  "2025-03-02",
+  "GoTutor Math",
+  "Mean, Median, Mode & Range │ Statistics"
+ ],
+ "FdOCkjb-t58": [
+  "2026-12-26",
+  "Mohit Decodes",
+  "Statistics for Data Analysts: Variance & Standard Deviation in Excel | Tutorial #26"
+ ],
+ "uE44GJDJQ9o": [
+  "2026-08-28",
+  "LEARN & APPLY : Lean and Six Sigma",
+  "Correlation vs Regression: The Difference Most People Get Wrong"
+ ],
+ "1IIVimo46mc": [
+  "2025-10-16",
+  "Jonathan Robinson",
+  "Conditional Probability | GCSE Grade 9 Maths | Mr Mathematics"
+ ],
+ "jyMPkvofN20": [
+  "2026-04-19",
+  "DataMListic",
+  "Random Variables - Explained"
+ ],
+ "UHHWK3sRTD8": [
+  "2026-12-01",
+  "Alex The Analyst",
+  "Sampling | Intro to Statistics"
+ ],
+ "_HOW_zFRCpk": [
+  "2026-02-22",
+  "jbstatistics",
+  "Hypothesis Testing: Introduction | Full Lecture (Intro Stats)"
+ ],
+ "WS1UCIdjLao": [
+  "2026-08-05",
+  "CONTENT-ACADEMY",
+  "One-Way ANOVA Explained | Definition & Step-by-Step Computation"
+ ],
+ "5Ws8q45lgSo": [
+  "2026-07-23",
+  "Biostatsquid",
+  "Introduction to time series analysis: simply explained with examples"
+ ],
+ "xlxaa9YhT6A": [
+  "2025-05-21",
+  "Socratica",
+  "Normal Distributions Explained – With Real-World Examples"
+ ],
+ "5ThiEJ4Xnf4": [
+  "2026-01-12",
+  "Management e Learning",
+  "What is Index Number in Statistics? | Meaning, Characteristics, Uses & Types of Index Numbers"
+ ],
+ "N_aSoxK0KN4": [
+  "2026-05-13",
+  "Corporate Affairs",
+  "Double Entry System Explained | Golden Rules of Accounting & Examples"
+ ],
+ "Rh8y8_myC3Y": [
+  "2026-08-03",
+  "The Applied Analyst",
+  "Journal Entries Explained: Journal, Ledger and Trial Balance"
+ ],
+ "hzuJHNnmSRM": [
+  "2026-02-08",
+  "Accounting Stuff",
+  "TRIAL BALANCE: Explained in (Almost) 2 Minutes!"
+ ],
+ "6tYH4lifTjE": [
+  "2025-09-30",
+  "Accounting Path",
+  "Profit & Loss Account Explained | Format, Examples & Easy Explanation | P&L A/c Prepare | Video 8"
+ ],
+ "3hadjkaJ-gE": [
+  "2026-07-02",
+  "Tom Clendon ACCA SBR",
+  "Accounting for Plant, Property and Equipment with IAS 16"
+ ],
+ "HfXa7Jq9seI": [
+  "2025-12-12",
+  "SkillUp Smart",
+  "Inventory Explained in Accounting | FIFO, Cost of Sales & NRV Guide"
+ ],
+ "mLLMNdQr0uA": [
+  "2026-02-24",
+  "Joe Blogs",
+  "What is Economics? Scarcity & Opportunity Cost Explained (Economics Made Simple)"
+ ],
+ "_1iSClnYkWs": [
+  "2026-01-07",
+  "UChicago Kenneth C. Griffin Dept. of Economics",
+  "The Price Elasticity of Demand | Economics For Everyone"
+ ],
+ "An5cKzgOheo": [
+  "2025-11-06",
+  "Business with Mr. G",
+  "Market Structures Explained | Economics made easy!"
+ ],
+ "FX5vkzc9yHA": [
+  "2026-03-16",
+  "Joe Blogs",
+  "Unemployment Explained: Frictional, Structural and Cyclical Unemployment - Economics Made Simple"
+ ],
+ "Wdl3Uaw4Hao": [
+  "2026-07-26",
+  "Educo Global - Multi-Language Economy",
+  "Money, Banking & Inflation Explained"
+ ],
+ "tOSh1NcmGfU": [
+  "2026-09-03",
+  "NPTEL-NOC IITM",
+  "E - Governance Systems & Frameworks"
+ ],
+ "Lc79W9d92ZU": [
+  "2026-06-13",
+  "saikiranudayana",
+  "Complete Statistics Course in Telugu | 6 Hours Full Course for Data Analytics & Data Science"
+ ],
+ "zvQJRAmJcLM": [
+  "2026-04-10",
+  "Vedantu Telugu",
+  "Probability, Random Variables & Measures of Dispersion | Class 12 | AP TS EAPCET 2026 | Uma Ma'am"
+ ],
+ "5jQPPjfJlhk": [
+  "2025-09-23",
+  "PythonLife",
+  "Conditional Probability | Probability | Statistics | Machine learning in Telugu"
+ ],
+ "L1pJPAdzlak": [
+  "2025-08-16",
+  "ECE Engineering Prof. Raju",
+  "Baye's Theorem in Telugu,Bayes theorem using condtional Probablity,Randomvariables,Total Probability"
+ ],
+ "9Dsgnnroafk": [
+  "2025-09-23",
+  "PythonLife",
+  "Normal Distribution | Statistics in Telugu | Machine Learning in Telugu"
+ ],
+ "GWKa0ZRf_yw": [
+  "2026-09-10",
+  "Venki Tally Tech",
+  "Introduction to Accounting in Telugu | Accounting Basics for Beginners | Tally Course Day 1"
+ ],
+ "r6cGarZ41_I": [
+  "2025-07-22",
+  "Important Essay Writing",
+  "Journal & Ledger Explained in Telugu & English 🔥 | Accounting Basics for Beginners | Easy Examples!"
+ ],
+ "ELU8rU_NOKc": [
+  "2026-08-04",
+  "Venki Tally Tech",
+  "BRS in Tally Prime 7.1 Telugu | Bank Reconciliation Statement Explained with Practical Examples"
+ ],
+ "EVglS8FtBhk": [
+  "2026-02-28",
+  "Chepuri Rajesh",
+  "Degree 2nd Semester Accounts Unit-3 Bills of Exchange All Types of Problems Explanation In Telugu."
+ ],
+ "2-uRX8GgnqI": [
+  "2026-12-10",
+  "Mr. Competitive",
+  "Demand & Supply in Telugu 🥭✈️ | Law of Demand, Supply, Equilibrium | Economy Basics #3 #shorts"
+ ],
+ "RShi4_jQyCI": [
+  "2026-12-02",
+  "Chandan Logics - TELUGU",
+  "INDIAN ECONOMY | NATIONAL INCOME COMPLETE CONCEPT 🔥 GDP, GNP, NNP, NDP & Important MCQs"
+ ],
+ "fEnA1gRZEZM": [
+  "2026-03-06",
+  "Dr. Alladi Anjaiah Economy",
+  "Unemployment - నిరుద్యోగం Most Important Bits | Indian Economy Classes | Dr Alladi Anjaiah Sir"
+ ],
+ "SgfcY9HJD1g": [
+  "2026-08-19",
+  "DMT LOGICS",
+  "Degree 5th Sem E-Governance National E-Governance Plan With Scope (NeGP) Important Questions"
+ ],
+ "ZZl11hVDrx0": [
+  "2026-09-23",
+  "Adda247 SSC Exams",
+  "SSC CGL Maths Marathon 2026 | SSC CGL Statistics One Shot + Expected Questions | By Pushpendra Sir"
+ ],
+ "qOE12-rfwwQ": [
+  "2026-09-24",
+  "PARMAR SSC",
+  "SSC CGL 2026 | AVERAGE OF NUMBERS IN AP | MATHS HOTSHOT"
+ ],
+ "r9jW9ikIWwk": [
+  "2026-07-06",
+  "CAREER DEFINER",
+  "🔥Average & Ages in ONE SHOT || FREE Quant Crash Course for Bank Exams 2026 By Kaushik Mohanty ||"
+ ],
+ "4SQJZp4mztE": [
+  "2026-01-30",
+  "SSC Wallah",
+  "SSC Maths Classes 2026 | Average : Basic Concepts | Cricket Based Questions | By Shubham Sir"
+ ],
+ "GO7xH9B7dzE": [
+  "2026-05-29",
+  "SolveStepMath",
+  "Proportional Reasoning:  Finding Average Monthly Expenses"
+ ],
+ "fcQESMxWdQ8": [
+  "2026-06-14",
+  "SelectionWay Maths",
+  "AVERAGE | Best Trick to find correct average from wrong average 🔥 By Gagan Pratap Sir #ssc #railw..."
+ ],
+ "yYFiGbfzYxw": [
+  "2026-12-16",
+  "Maths Mania : Railway Exams",
+  "Complete Maths in One Video | All Arithmetic Chapters | All Topics Covered | SSC & Railway Exams"
+ ],
+ "djt7HNVSYYg": [
+  "2026-06-20",
+  "Prodigy Mathematics",
+  "[Lesson 23, Fun Math] Probability: The Secret Math Behind Coins, Dice, and Everyday Decisions"
+ ],
+ "5272m3BKNUo": [
+  "2026-02-17",
+  "Bhutesh Sir Maths (e1 coaching)",
+  "Percentage (प्रतिशत) | Election Based Questions & Concept for SSC CGL, CHSL, CPO, MTS Aspirants"
+ ],
+ "1rgkryk0FTk": [
+  "2026-03-28",
+  "e1 coaching center (Bhutesh Sir Maths)",
+  "Algebra Rare Identities Explained 🔥| Every Student Must Know (with Top SSC Ques.) | Bhutesh Sir"
+ ],
+ "5tBcXkvPaIQ": [
+  "2026-03-13",
+  "Bhutesh Sir Maths (e1 coaching)",
+  "Frustum (3D Mensuration) in One Video 🔥| Full Concept | Most Expected Questions | Bhutesh Sir #ssc"
+ ],
+ "C3sG7L9f8NM": [
+  "2026-09-16",
+  "PARMAR SSC",
+  "SSC CGL 2026 | MATHS HOTSHOT | NUMBER SYSTEM CLASSIFICATION"
+ ],
+ "CiGP59JWv6o": [
+  "2026-02-09",
+  "ScaleUp Selections",
+  "Ratio and Proportion 🔥 | Third, Fourth & Mean Proportional | Cross Multiply Method | Shivam Sir"
+ ],
+ "n8KceyGqi04": [
+  "2026-07-18",
+  "Zentrix Academy",
+  "Ratio of Ages Tricks | SSC CGL Maths | Age Ratio Questions with Shortcuts & Tricks"
+ ],
+ "rJnbDdSDiW4": [
+  "2026-10-11",
+  "Adda247 SSC Exams",
+  "Ratio Shifting Concept | Maths Ratio Shifting Concepts & Tricks for CGL, CHSL & CPO Exams"
+ ],
+ "Wwxk7h55T88": [
+  "2026-06-25",
+  "Maths Mania Concepts",
+  "Weighted Average Complete Topic in One Shot | Complete Percentage Concept + PYQ | SSC CGL 2026"
+ ],
+ "m2mk7Oc0HFc": [
+  "2026-06-08",
+  "PARMAR CLIPS",
+  "PROFIT AND LOSS | GIVING ITEMS FOR FREE | MATHS CONCEPT SERIES FOR SSC & RAILWAY EXAMS 2026"
+ ],
+ "vtZuGHatKPI": [
+  "2026-02-04",
+  "ScaleUp Selections",
+  "Dishonest Shopkeeper Profit and Loss 🔥 | False Weight & Seller Tricks | SSC & Banking | Shivam Sir"
+ ],
+ "cRHwh18blSI": [
+  "2026-07-04",
+  "PARMAR CLIPS",
+  "SIMPLE AND COMPOUND INTEREST DIFFERENCE | MATHS CONCEPT SEREIS FOR SSC & RAILWAY EXAMS"
+ ],
+ "4vNdP7QXzK0": [
+  "2026-05-24",
+  "Exam Grip",
+  "AVERAGE Concept #2 | QUESTIONS BASED ON REPLACEMENT | SSC CGL Railway NTPC Maths"
+ ],
+ "5PGRVs_UW2I": [
+  "2026-05-01",
+  "New Lakshya Academy",
+  "SSC Maths by Vikas Sir 🔥 | Percentage (Price, Consumption, Expenditure) Complete"
+ ],
+ "RV7cn6tRwwQ": [
+  "2026-01-29",
+  "Rakesh Yadav",
+  "Simple Interest | Equal Interest Based Question | Simple Interest by Rakesh Yadav Sir #maths"
+ ],
+ "AKTb9bAO-mk": [
+  "2026-09-09",
+  "Abhas Saini Maths",
+  "Railway Group D Compound Interest 🔥 8% ही Solve कर पाए | Half-Yearly CI Questions |  Abhas Saini"
+ ],
+ "yaTDkptSNZM": [
+  "2026-03-09",
+  "COMPETITIVE LENS",
+  "Compound Interest Instalment🔥 Full Concept + Recent Questions | OSSC CGL & OSSSC |"
+ ],
+ "xs2hMTlhwEo": [
+  "2026-07-28",
+  "Maths Mania Concepts",
+  "Simplification Based Trigonometry | Most Important Trigonometry Concept | SSC CGL Railway Maths"
+ ],
+ "70XBKFZWNC4": [
+  "2026-07-30",
+  "Maths Mania Concepts",
+  "Trigonometry Based Quadratic Equations Questions | Most Important SSC CGL Concept in one Shot"
+ ],
+ "MW-SX89e9v0": [
+  "2026-11-18",
+  "UDYO",
+  "Trailing Zeros in Factorial in Telugu | Quick Method with Examples"
+ ],
+ "kEzh4k4diYc": [
+  "2026-03-23",
+  "GCSE Maths Pro",
+  "EVERYTHING PROPORTION in 20 minutes! | GCSE Maths Pro"
+ ],
+ "f9VdNFu3sAU": [
+  "2026-10-07",
+  "Maths Level Up",
+  "Percentage Increase & Decrease (Multipliers) | GCSE Maths Grade 4"
+ ],
+ "tuLRNDSY-hs": [
+  "2026-10-29",
+  "1st Class Maths",
+  "Relating Ratio to Fractions/Percentages - GCSE Maths"
+ ],
+ "FiZ9wpQAFwc": [
+  "2026-12-26",
+  "MathSci EZ",
+  "Repeated Percentage Change | Compound Interest & Depreciation | GCSE Maths Homework Answers"
+ ],
+ "hTRYzJcZCxQ": [
+  "2026-10-30",
+  "Khan Academy India - English",
+  "Intro to the Polynomial Remainder Theorem | Math | Khan Academy (IN accent)"
+ ],
+ "VPcyDm37gPI": [
+  "2026-06-16",
+  "Mathnetics by SRS",
+  "GCSE Circle Theorems #2 | Angles in the Same Segment Circle Theorem (Proof + Exam Questions)"
+ ],
+ "7p3YR2wYT7U": [
+  "2026-07-21",
+  "Khan Academy",
+  "Calculating dimensions of a cone | 8th grade math (IM® v.360 aligned) | Khan Academy"
+ ],
+ "R2uYt9mUGY0": [
+  "2026-05-22",
+  "Ramachandran Seerangan",
+  "CMA Foundation | Continued Proportions Decoded : The Complete Proof"
+ ],
+ "yASCycDg6M4": [
+  "2026-04-13",
+  "Future Study Point",
+  "Income Ratio 3:4 and Expenditure Ratio 5:7 | Aryan & Babban Save ₹15,000 Each | Find Monthly Incomes"
+ ],
+ "gdYPdRIRwOg": [
+  "2026-09-21",
+  "abhinay sharma shorts",
+  "Milk & Water Mixture का सबसे खतरनाक सवाल 🔥 | Ratio & Replacement Trick | SSC CGL 2026 Maths#ssc"
+ ],
+ "z4U6H29FDDI": [
+  "2026-04-03",
+  "The Quant Mentor",
+  "99% Get This CAT PYQ Wrong | Mixture Profit Trap #CATPYQ #CATQuant"
+ ],
+ "2vkCNtNjxcs": [
+  "2026-05-08",
+  "Mathematics with Teacher Abas",
+  "#46 Word Problems in Percentage | Finding the Remaining Percentage"
+ ],
+ "q7FRdcYSoiI": [
+  "2026-09-08",
+  "Knowledge Capsule",
+  "300+ in JAMB Mathematics EP 4 – Percentage Error | Learn How to Solve Percentage Error Questions 📚🎯"
+ ],
+ "AhfzMI2ezHk": [
+  "2026-09-08",
+  "Bhrugesh Sirs ANYTIME MATH_ATM_Academy",
+  "Type 8 – Same Selling Price | Profit & Loss | Grade 8 Maths"
+ ],
+ "C1LJ5b_jFZM": [
+  "2026-06-04",
+  "PARMAR CLIPS",
+  "PROFIT AND LOSS | SUCCESSIVE DISCOUNT QUESTIONS | IMPORTANT FOR ALL SSC & RAILWAY EXAMS 2026"
+ ],
+ "YCKqewM5CPg": [
+  "2026-09-16",
+  "sach kumar",
+  "X & Y Alternate Days Work Problem 🔥 | Time & Work Trick | SSC MATHS PYQ"
+ ],
+ "62Zsku6wd7Y": [
+  "2026-09-27",
+  "AIStudyRoom",
+  "How Long Does a Train Take to Cross a Platform? 🚆🤯 | Train Problems | IIT Foundation Maths"
+ ],
+ "N8Ol6iOPDSI": [
+  "2026-07-11",
+  "Meghdeep Academy 9th & 10th",
+  "🚀Arithmetic Progression | One Shot🎯 | Complete Chapter | Class 10 Maths | CBSE 2026-27"
+ ],
+ "fDDleken4YM": [
+  "2026-04-27",
+  "Padhai Se Rishta",
+  "HCF LCM Remainder based word problems | Class 10th maths | Chapter 1 Real Numbers |#hcf #lcm"
+ ],
+ "KU-bg6qMwGQ": [
+  "2026-02-20",
+  "Khan Academy India - English",
+  "Linear Equations in One Variable | Linear Equations in one Variable | TG G8 | Math | Khan Academy"
+ ],
+ "mPZhHAqVU7U": [
+  "2026-01-07",
+  "Math by Tam",
+  "Apollonius’ Theorem Using Coordinate Geometry"
+ ],
+ "FkiPIpp6eRw": [
+  "2026-04-19",
+  "MATHSBYDOING",
+  "Parallelogram Theorems | Opposite Sides, Angles & Diagonals Explained"
+ ],
+ "lYqlvNo6WkA": [
+  "2026-10-25",
+  "StickuLab",
+  "Why Is the Diagonal of a Square √2? Easy Proof #education #animation #didyouknow #science #geometry"
+ ],
+ "ShKrN8i8nLI": [
+  "2026-05-18",
+  "Maths Mania",
+  "Complete Polygon Formula Revision 🔥 | All Formulas in One Shot | SSC | Railway | All Govt Exams"
+ ],
+ "np5iOe6ikbY": [
+  "2026-07-01",
+  "Brain Byte J9X",
+  "End of chapter exercises Two parallel chords of lengths 10 cm and CBSE Class 9 Maths Ganita Manjari"
+ ],
+ "qcYBvvYpcEs": [
+  "2026-08-23",
+  "Amazing Maths",
+  "CYCLIC QUADRILATERAL Explained - Opposite Angles, Exterior Angles & More"
+ ],
+ "0FwyKFN3-8E": [
+  "2026-10-26",
+  "CGRedPen",
+  "Melting and Recasting Volume Is Conserved"
+ ],
+ "gaMZAtTjwG0": [
+  "2026-10-26",
+  "AllCBTs",
+  "Mean, Standard Deviation & Variance | Formulas, Examples & Calculations"
+ ],
+ "Ekuq5HV8f9A": [
+  "2026-08-29",
+  "THE WISEST KING ACADEMY",
+  "How to Calculate Variance, Standard Deviation & Coefficient of Variation - Statistics"
+ ],
+ "EDjfuPMYP2Q": [
+  "2026-03-07",
+  "Ajaytips",
+  "Statistics Range Concept 📊 | Frequency Distribution Easy Trick"
+ ],
+ "o_Ee9OTZSX4": [
+  "2026-01-16",
+  "Nexa Classes-Deepak Antil",
+  "Ex 13.2 Class 11 Maths | Chapter 13 Statistics | Mean Deviation Step by Step | CBSE Boards"
+ ],
+ "y7gfccjxNcc": [
+  "2026-07-07",
+  "UGC NET Quick Revision Notes with Garima",
+  "Ogive Curve (Less Than & More Than) Explained | Cumulative Frequency Curve | Statistics"
+ ],
+ "qngpjLdAkrI": [
+  "2026-03-03",
+  "StatWalk",
+  "Quartile Deviation Explained Simply | Definition, Formula & Easy Example."
+ ],
+ "KFBwTnpOCWk": [
+  "2026-07-27",
+  "NONNY TUTORIALS",
+  "Probability of Coins[Maths]#Probability #coins #Maths #Mathematics #education"
+ ],
+ "AtJ-kRmduNQ": [
+  "2026-01-29",
+  "ZERO MATH (Zero.Math)",
+  "#probability Class 10 | Playing #cards Questions | Step by Step Solution | #mathstricks"
+ ],
+ "K48fN_0TPBA": [
+  "2026-09-30",
+  "JEE Wallah",
+  "PERMUTATIONS AND COMBINATIONS in One Shot | All Concepts & PYQs Covered | Class 11th JEE Maths"
+ ],
+ "CfNpgDLSV8k": [
+  "2026-08-07",
+  "Nail IB",
+  "Probability Without Replacement | Can You Solve This?"
+ ],
+ "y9mIGqrf_mM": [
+  "2026-12-04",
+  "Mathematics by Pooja Jaiswal",
+  "Independent Events Probability in 60 Sec | Class 12 Maths"
+ ],
+ "7Mo0NDsVpFw": [
+  "2026-04-08",
+  "Faculty of Mathematics, University of Waterloo",
+  "The Monty Hall Problem is Solved with MATH!!!🚪🚪🚪"
+ ],
+ "XmkbgBv86xg": [
+  "2026-03-12",
+  "Maths by Gopinath",
+  "Remainder Theorem Advanced for SSC | Fermat & Wilson Theorem | Number System | Lecture 5 • CGL/CHSL"
+ ],
+ "3RsWlqV8mZs": [
+  "2026-10-01",
+  "StudySAT",
+  "SAT Math 3.2 — Percentages"
+ ],
+ "YJMY-RyB0BY": [
+  "2026-11-19",
+  "Abhyas SSC CGL",
+  "Mark-up & Discount: Cost, Marked Price & Selling Price | SSC CGL Quantitative Aptitude | Lesson 2"
+ ],
+ "KtSrU3FsxBE": [
+  "2026-06-09",
+  "PARMAR CLIPS",
+  "PROFIT AND LOSS | WEIGHTED AVERAGE | MATHS CONCEPT SERIES FOR SSC & RAILWAY EXAMS 2026"
+ ],
+ "Ff0484s-vTM": [
+  "2026-03-19",
+  "iBOS School",
+  "R4b Fraction of an Amount Reverse | GCSE Maths | Finding the Whole from a Fraction | Grade 5–7"
+ ],
+ "tyCR5TZoUwk": [
+  "2026-07-30",
+  "Parcham Classes",
+  "Trains Short Trick | Time Speed Distance | SSC CGL 2026 Maths | Parcham Classes"
+ ],
+ "obSsKyXc-7w": [
+  "2026-08-25",
+  "MAGICAL SONU MATHEMATICS",
+  "Mixing Three Mixtures of Milk and Water in 5:1, 2:1, and 3:1 Ratios in a 1:2:3 Ratio BSSC"
+ ],
+ "Vb1OSeV5-I4": [
+  "2026-05-29",
+  "Ram Raghuwanshi Maths",
+  "42. A is 20% more than B. B is 30% more than C. C is 10% less than D. D is 30% less than E."
+ ],
+ "OaMyTwlGbYA": [
+  "2026-09-12",
+  "MKB ONLINE GURUKUL",
+  "Suppose the ratio of income to expenditure is 8 : 5. If income rises by 40% and expenditure falls by"
+ ],
+ "TG3jppl4nkQ": [
+  "2026-02-17",
+  "EXAM MAKER",
+  "Two articles are bought at the same price. One article is sold at a profit of 20% and the other a..."
+ ],
+ "Ri3iCwEZGjA": [
+  "2026-10-21",
+  "MKB ONLINE GURUKUL",
+  "An article is sold at a profit of 38%. If the cost price is increased by ₹20 and the selling price"
+ ],
+ "wnyuhi5cyQE": [
+  "2026-05-09",
+  "Pace Academy Gurugram",
+  "Simple Interest One Shot 2026 | SI Tricks, Variable Rate & Exam Psychology in Hindi"
+ ],
+ "ABPFJZ6bnzU": [
+  "2026-03-10",
+  "Ram Raghuwanshi Maths",
+  "12. A sum amounts to ₹6,600 in 2 years and ₹7,200 in 4 years at simple interest. What is the"
+ ],
+ "K7UI8ic7fM8": [
+  "2026-02-22",
+  "KTC Classes By Kapildeo Sir",
+  "दर (Rate) निकालना /Compound Interest (चक्रवृद्धि ब्याज) / RLY 2026 /UPSI/ SSC/KTC By Kapildeo Sir"
+ ],
+ "EiIrVD7O9wA": [
+  "2026-02-11",
+  "ScaleUp Selections",
+  "Compound Interest Smart Trick | Same Amount in 15 & 16 Years? | SSC GD Maths | Shivam Sir"
+ ],
+ "mhOP25xTrHk": [
+  "2026-02-02",
+  "StudyDoubt",
+  "Two poles of equal heights are standing opposite each other on either side of the road, which is.."
+ ],
+ "8yFmhkgSplQ": [
+  "2026-06-06",
+  "padhai.Online",
+  "The distance between two vertical pillars is 100 m and the height of one is double of the other. The"
+ ],
+ "3NJ5Y655KtM": [
+  "2026-10-22",
+  "Masters Professional Academy | CMA Coaching",
+  "Karl Pearson's Coefficient of Skewness | CMA Foundation Paper 3 | Statistics Concept 17 | MPA"
+ ],
+ "VTSs4bwOps4": [
+  "2026-01-15",
+  "The Organic Chemistry Tutor",
+  "How to Find the Missing Value of a Data Set Given the Average"
+ ],
+ "Nyk94d1UhxQ": [
+  "2026-01-04",
+  "Better Math",
+  "How to Solve Mixture Problems Using Percentages"
+ ],
+ "KXhIn_n0pfc": [
+  "2026-03-24",
+  "iBOS School",
+  "R12 Reverse Percentages | GCSE Maths | Finding Original Values | Grade 6–8"
+ ],
+ "Fxw63eUxSBQ": [
+  "2026-06-09",
+  "Math Teacher GOAT",
+  "6th Grade Math: 2-6: Find the Whole from a Percent"
+ ],
+ "n-sJ5DTbQ74": [
+  "2026-03-23",
+  "iBOS School",
+  "R11 Percentages Compound Interest Growth Decay | GCSE Maths | Compound Percentage Change | Grade 7–9"
+ ],
+ "Sd5HLiPp54Q": [
+  "2026-09-10",
+  "Greg Mat",
+  "056 - PF Trick 1: Number of Factors"
+ ],
+ "7_L80w4SY2s": [
+  "2026-08-10",
+  "MarkScheme",
+  "Trig Identities: the Pythagorean and Double-Angle Formulas, Explained Visually"
+ ],
+ "_HEF49sraFg": [
+  "2026-08-30",
+  "Khan Academy",
+  "Proof: Trapezoid midsegment length | Geometry (FL B.E.S.T.) | Khan Academy"
+ ],
+ "y6bL80Ojqm4": [
+  "2026-10-30",
+  "See The Math",
+  "Cone Volume: 3 Cones Fill 1 Cylinder"
+ ],
+ "0tc_fga-Tq0": [
+  "2026-07-21",
+  "Khan Academy",
+  "Calculating dimensions of a cylinder | 8th grade math (IM® v.360 aligned) | Khan Academy"
+ ],
+ "Voyi0ooIZ5w": [
+  "2026-11-18",
+  "Khan Academy",
+  "Probability of complements | AP Statistics | Khan Academy"
+ ],
+ "k8NaZulXEDE": [
+  "2026-07-11",
+  "Study Buddy PH",
+  "Math 5 Term 1 Week 5: Solving Multi-Step Problems Involving Multiplication of Fractions"
+ ],
+ "3-QJ5hGHA8c": [
+  "2026-04-24",
+  "NJ Math World",
+  "Mean (Average) Made Easy | Measures of Central Tendency Part 1 Complete part one video|BBA|BCom|PUC|"
+ ],
+ "3_kzMpY_kTs": [
+  "2026-04-27",
+  "Maths Basics Galaxy",
+  "Profit % , Selling price Given? Find Purchase Price in SECONDS! 😱 (Grade 9 Maths Trick)"
+ ],
+ "cNhQDnwczHI": [
+  "2026-03-05",
+  "Philemathics",
+  "How to Calculate Percentage Profit Quickly & Easily"
+ ],
+ "f4gmFTVn_Mc": [
+  "2026-05-09",
+  "Suresh Aggarwal",
+  "Video 125 - Net Profit or Loss Percent || Two Items with Same Selling Price || Easy Trick #profit"
+ ],
+ "VR6mMP9Xcys": [
+  "2026-04-29",
+  "Maths Basics Galaxy",
+  "Profit 💥- Profit percentage- Selling price- Practice problem"
+ ],
+ "aBEWPYZQT18": [
+  "2026-10-02",
+  "Vedang Classes",
+  "Partnership Profit Ratio Trick 🔥 | Capital × Time | Jogesh Sir"
+ ],
+ "aS9ySvAyCyQ": [
+  "2026-06-09",
+  "Debit Empire",
+  "Salary or Commission to Partners | Class 12 Accountancy | Partnership Fundamentals (2026-27)"
+ ],
+ "Y_2KYAxeie8": [
+  "2026-01-18",
+  "CodeLucky",
+  "Algebra: Investment Word Problems with Simple Interest Explained"
+ ],
+ "PhnRiQwpGpw": [
+  "2026-03-25",
+  "Math Rescue",
+  "Compound Interest Explained (Quarterly, 6 Months vs 1 Year) | MathRescue"
+ ],
+ "t83mCYfCw2o": [
+  "2026-09-14",
+  "Lovely Teacher Pavneet Kaur",
+  "Simple Interest vs Compound Interest 🔥 | SI vs CI Explained | Class 7–8 Maths"
+ ],
+ "ouurQNicxHk": [
+  "2026-08-14",
+  "ICSE PRUDENCE COACHING",
+  "Time Speed & Distance: Partial Speed Short Tricks | SSC CGL, RRB NTPC, WBCS | ICSE PRUDENCE"
+ ],
+ "gVU9XXjtCXw": [
+  "2026-07-25",
+  "Super Infinity - Anand Kumar",
+  "Why LCM(a,b) x HCF(a,b) = ab"
+ ],
+ "wpLJKuBZaTc": [
+  "2026-06-28",
+  "Past Questions Explained",
+  "Trigonometry: Find the Height of a  Tower Height Using Two Angles of Elevation | WASSCE 2018 Maths"
+ ],
+ "TG-bm-aIxug": [
+  "2026-06-09",
+  "padhai.Online",
+  "The angle of elevation of the top of a tower from two points distance a m and b m from the base in"
+ ],
+ "v_A-0fa_hI0": [
+  "2026-04-05",
+  "MATHSBYDOING",
+  "Angle of Elevation & Depression | Trigonometry Word Problems Explained"
+ ],
+ "9OE35jAUveI": [
+  "2026-10-10",
+  "MathSimplifiedbyHM",
+  "Ratio of Areas of Triangles: Base & Height Rule in 3 Steps #Math #Geometry"
+ ],
+ "AGd4K0MrgsY": [
+  "2026-09-06",
+  "quickmathvideo",
+  "Rectangle Word Problem | Perimeter Equation | Grade 10 Math"
+ ],
+ "JZzbXwyvhgY": [
+  "2026-01-09",
+  "praveshsirclases",
+  "A wire is in the from of a circle of radius 42 cm. if it is bent into a square ,then what is"
+ ],
+ "LVziASS_4F8": [
+  "2026-05-24",
+  "Dear Mathematician",
+  "7. Area of the four walls of a room with length, width, and height of l, b, and h respectively"
+ ]
+}
+const recentIndex=[
+ [
+  200,
+  2,
+  "Ase66Bko1PM"
+ ],
+ [
+  200,
+  2,
+  "2h_HNlcmkJM"
+ ],
+ [
+  200,
+  2,
+  "jdwpG_7QN2Q"
+ ],
+ [
+  201,
+  2,
+  "rtT_Jj3LcZ8"
+ ],
+ [
+  201,
+  2,
+  "xCmXeF0yQ2Y"
+ ],
+ [
+  202,
+  2,
+  "vHC5OkvmPgI"
+ ],
+ [
+  202,
+  2,
+  "CWho6v0rTT8"
+ ],
+ [
+  202,
+  2,
+  "hNyBe8qTcZI"
+ ],
+ [
+  202,
+  2,
+  "GwPnGTU0sHc"
+ ],
+ [
+  202,
+  2,
+  "bDcKWgMEH5g"
+ ],
+ [
+  203,
+  2,
+  "Xikf0JWkhRM"
+ ],
+ [
+  203,
+  2,
+  "KJDu6qfvnPk"
+ ],
+ [
+  204,
+  2,
+  "kefJGCQkZiQ"
+ ],
+ [
+  205,
+  2,
+  "VPRC6yrKsyg"
+ ],
+ [
+  205,
+  2,
+  "dMQoloYC2WQ"
+ ],
+ [
+  206,
+  2,
+  "Q_0Gzd-26ik"
+ ],
+ [
+  206,
+  2,
+  "MeNokhxarVE"
+ ],
+ [
+  206,
+  2,
+  "UKYZeoXpr_M"
+ ],
+ [
+  206,
+  2,
+  "YoyT3W4IH1s"
+ ],
+ [
+  207,
+  2,
+  "GdNPL1BviKU"
+ ],
+ [
+  207,
+  2,
+  "yjMYUyYMviI"
+ ],
+ [
+  207,
+  2,
+  "5P4pv4NDzD8"
+ ],
+ [
+  208,
+  2,
+  "3OeCwcanArA"
+ ],
+ [
+  208,
+  2,
+  "Rw8kEuHCT0A"
+ ],
+ [
+  209,
+  2,
+  "i-D_BEIV64E"
+ ],
+ [
+  209,
+  2,
+  "lXqjrJ8CbXQ"
+ ],
+ [
+  209,
+  2,
+  "cu0VY_Pv3XY"
+ ],
+ [
+  209,
+  2,
+  "LyQZd-5TAaE"
+ ],
+ [
+  210,
+  2,
+  "Ph4odWxnhII"
+ ],
+ [
+  210,
+  2,
+  "Aykuz2qVoyA"
+ ],
+ [
+  210,
+  2,
+  "6xC84u6MmAA"
+ ],
+ [
+  211,
+  2,
+  "r7DelbEaoII"
+ ],
+ [
+  211,
+  2,
+  "Ph4odWxnhII"
+ ],
+ [
+  212,
+  2,
+  "LKLLCqsWpIo"
+ ],
+ [
+  212,
+  2,
+  "A71oklOOEJc"
+ ],
+ [
+  212,
+  2,
+  "aBvUSlQahi8"
+ ],
+ [
+  212,
+  2,
+  "HJmO7zYaSI8"
+ ],
+ [
+  213,
+  2,
+  "vntJDZkjYB0"
+ ],
+ [
+  213,
+  2,
+  "o_Jjrd-O3hc"
+ ],
+ [
+  214,
+  2,
+  "ju6rhlbWSXY"
+ ],
+ [
+  214,
+  2,
+  "uejLhaSB0tE"
+ ],
+ [
+  214,
+  2,
+  "xzGvCcDpNjM"
+ ],
+ [
+  215,
+  2,
+  "_U_8MxbOD2s"
+ ],
+ [
+  215,
+  2,
+  "2dCplGCTai8"
+ ],
+ [
+  216,
+  2,
+  "qDELdbA-cHw"
+ ],
+ [
+  216,
+  2,
+  "b64LIrogmKc"
+ ],
+ [
+  216,
+  2,
+  "Dp71SV3Hizo"
+ ],
+ [
+  217,
+  2,
+  "nOH3AOZGExo"
+ ],
+ [
+  217,
+  2,
+  "oHTJzCz8V-g"
+ ],
+ [
+  217,
+  2,
+  "sLr56_CfQpg"
+ ],
+ [
+  217,
+  2,
+  "v7jHiZNRzqk"
+ ],
+ [
+  218,
+  2,
+  "kPz9MbSiWI4"
+ ],
+ [
+  219,
+  2,
+  "65qRPRlZpPw"
+ ],
+ [
+  219,
+  2,
+  "YI1keDOQk7A"
+ ],
+ [
+  219,
+  2,
+  "miEC2CUvAgc"
+ ],
+ [
+  220,
+  2,
+  "CNFbs7DTedE"
+ ],
+ [
+  220,
+  2,
+  "H82IlzPWkIg"
+ ],
+ [
+  221,
+  2,
+  "DhmYVzNm1eA"
+ ],
+ [
+  221,
+  2,
+  "g3IoculYbfI"
+ ],
+ [
+  222,
+  2,
+  "Sdt4s37uIRM"
+ ],
+ [
+  222,
+  2,
+  "rLJbKk2qjOE"
+ ],
+ [
+  222,
+  2,
+  "mbeMy_7H5Jw"
+ ],
+ [
+  223,
+  2,
+  "fz-Ldy6PaFc"
+ ],
+ [
+  223,
+  2,
+  "6S3FVtxVz-o"
+ ],
+ [
+  223,
+  2,
+  "VT2Rg79bK84"
+ ],
+ [
+  224,
+  2,
+  "f3NKyroXpQQ"
+ ],
+ [
+  224,
+  2,
+  "2PmNt_XkTTc"
+ ],
+ [
+  224,
+  2,
+  "VJOtTpBsNyA"
+ ],
+ [
+  225,
+  2,
+  "IqBEKSzo2Y4"
+ ],
+ [
+  225,
+  2,
+  "TVh9fu6pwdo"
+ ],
+ [
+  225,
+  2,
+  "2b4kFdxra8E"
+ ],
+ [
+  200,
+  1,
+  "vaU69H_tnJM"
+ ],
+ [
+  201,
+  1,
+  "owJ6tkpMjDY"
+ ],
+ [
+  202,
+  1,
+  "YsNSmVs2Eqs"
+ ],
+ [
+  202,
+  1,
+  "vlI3m6rFU7o"
+ ],
+ [
+  203,
+  1,
+  "OqPbwNqiH_o"
+ ],
+ [
+  203,
+  1,
+  "0-42qyhI7sc"
+ ],
+ [
+  204,
+  1,
+  "XWaWosrE6YA"
+ ],
+ [
+  204,
+  1,
+  "5o6eJJR5tMo"
+ ],
+ [
+  205,
+  1,
+  "fZKAitKbhFQ"
+ ],
+ [
+  205,
+  1,
+  "gSxPlLZZyoo"
+ ],
+ [
+  205,
+  1,
+  "_kk1eu0Whk0"
+ ],
+ [
+  206,
+  1,
+  "UTLamT9dxTA"
+ ],
+ [
+  206,
+  1,
+  "X9wW9hxHYzc"
+ ],
+ [
+  207,
+  1,
+  "Z5802Zy6N60"
+ ],
+ [
+  207,
+  1,
+  "TzeWlxsXAmU"
+ ],
+ [
+  208,
+  1,
+  "qlxLwKUYY0o"
+ ],
+ [
+  209,
+  1,
+  "E-ZdGhGziFk"
+ ],
+ [
+  209,
+  1,
+  "PktHCwmGLD4"
+ ],
+ [
+  210,
+  1,
+  "6-6GjEkUiZ8"
+ ],
+ [
+  211,
+  1,
+  "SaGAwuT9R3w"
+ ],
+ [
+  211,
+  1,
+  "-6iS8u4mSC8"
+ ],
+ [
+  212,
+  1,
+  "g1ORsCUAC-s"
+ ],
+ [
+  213,
+  1,
+  "Sev296Nlve8"
+ ],
+ [
+  214,
+  1,
+  "qm4SepVmlfc"
+ ],
+ [
+  214,
+  1,
+  "qO8z-ROpf6k"
+ ],
+ [
+  214,
+  1,
+  "_fxLPboR8v4"
+ ],
+ [
+  215,
+  1,
+  "0R7AGNCDchA"
+ ],
+ [
+  215,
+  1,
+  "_NqJiz6daGA"
+ ],
+ [
+  216,
+  1,
+  "NJqlrl9isnM"
+ ],
+ [
+  216,
+  1,
+  "jXfHLGIPpQ0"
+ ],
+ [
+  217,
+  1,
+  "6aPOaWosdpE"
+ ],
+ [
+  217,
+  1,
+  "MAYnN-n8fPg"
+ ],
+ [
+  217,
+  1,
+  "egY5Ecfw7aM"
+ ],
+ [
+  218,
+  1,
+  "0RkrK6FISuM"
+ ],
+ [
+  218,
+  1,
+  "IW4olBvD2Y4"
+ ],
+ [
+  219,
+  1,
+  "QbIQkfethXo"
+ ],
+ [
+  219,
+  1,
+  "Rfv_QeeI0gg"
+ ],
+ [
+  219,
+  1,
+  "DvkvvfWVY0M"
+ ],
+ [
+  220,
+  1,
+  "uMgf_w70uqg"
+ ],
+ [
+  221,
+  1,
+  "3MTQewJmvE0"
+ ],
+ [
+  222,
+  1,
+  "3MTQewJmvE0"
+ ],
+ [
+  223,
+  1,
+  "U_Vubwzqqe8"
+ ],
+ [
+  223,
+  1,
+  "goq8hWZFQ8E"
+ ],
+ [
+  224,
+  1,
+  "4epX_IqYTYY"
+ ],
+ [
+  224,
+  1,
+  "jYwIhsATvSw"
+ ],
+ [
+  225,
+  1,
+  "3Xw581n4atk"
+ ],
+ [
+  225,
+  1,
+  "PBM8wdanxaY"
+ ],
+ [
+  200,
+  0,
+  "eFpOcNAoxlk"
+ ],
+ [
+  201,
+  0,
+  "SyMBskPTPzc"
+ ],
+ [
+  202,
+  0,
+  "D3lHW-VUE0g"
+ ],
+ [
+  202,
+  0,
+  "t54SdhjFMoI"
+ ],
+ [
+  203,
+  0,
+  "06uvz4uWoDI"
+ ],
+ [
+  203,
+  0,
+  "4_cTq6NSvGA"
+ ],
+ [
+  204,
+  0,
+  "ltkQStdphlU"
+ ],
+ [
+  205,
+  0,
+  "DyUgwUwpWAQ"
+ ],
+ [
+  205,
+  0,
+  "8nB8pBclTQQ"
+ ],
+ [
+  206,
+  0,
+  "FzGKGEfd3PA"
+ ],
+ [
+  207,
+  0,
+  "6hux1TAwP-k"
+ ],
+ [
+  208,
+  0,
+  "Skw_3UuVtyg"
+ ],
+ [
+  208,
+  0,
+  "3JAlcSKosSs"
+ ],
+ [
+  209,
+  0,
+  "JxzhTD50dQg"
+ ],
+ [
+  209,
+  0,
+  "CkO9PczcpXc"
+ ],
+ [
+  210,
+  0,
+  "ite1gH35Iio"
+ ],
+ [
+  210,
+  0,
+  "ALbURmzxd6I"
+ ],
+ [
+  211,
+  0,
+  "FHYNPBOHlxc"
+ ],
+ [
+  212,
+  0,
+  "eCH5sBsJSLA"
+ ],
+ [
+  213,
+  0,
+  "tahsV6k-KC4"
+ ],
+ [
+  214,
+  0,
+  "yCCID4ury_w"
+ ],
+ [
+  214,
+  0,
+  "uXtnT1oin4E"
+ ],
+ [
+  215,
+  0,
+  "D6lGk-Uyhhc"
+ ],
+ [
+  216,
+  0,
+  "2js57xlkI6A"
+ ],
+ [
+  216,
+  0,
+  "PXOMYSBf_pE"
+ ],
+ [
+  217,
+  0,
+  "hc3hk294leY"
+ ],
+ [
+  217,
+  0,
+  "WFH_7n7hpHo"
+ ],
+ [
+  218,
+  0,
+  "zVnXBu0oqTc"
+ ],
+ [
+  219,
+  0,
+  "wfXwHaIWy8s"
+ ],
+ [
+  220,
+  0,
+  "x2wJe1MUjGk"
+ ],
+ [
+  221,
+  0,
+  "qVQUaldtKdY"
+ ],
+ [
+  221,
+  0,
+  "U0w9Fobrkek"
+ ],
+ [
+  222,
+  0,
+  "dx9i36TeNKQ"
+ ],
+ [
+  222,
+  0,
+  "EgV3XSLCn1Y"
+ ],
+ [
+  223,
+  0,
+  "ddLv_h49w_Y"
+ ],
+ [
+  224,
+  0,
+  "PN6ASLNKmMQ"
+ ],
+ [
+  224,
+  0,
+  "fjkgFVB0ido"
+ ],
+ [
+  225,
+  0,
+  "fcsgd5pObW0"
+ ],
+ [
+  225,
+  0,
+  "0Tm73BUSbt4"
+ ],
+ [
+  0,
+  0,
+  "NBHs0yIRI5w"
+ ],
+ [
+  1,
+  0,
+  "9HG9xj5Vpy4"
+ ],
+ [
+  1,
+  0,
+  "ZMHZ-AQnXkA"
+ ],
+ [
+  2,
+  0,
+  "2CCyaCIudrc"
+ ],
+ [
+  3,
+  0,
+  "SyMBskPTPzc"
+ ],
+ [
+  4,
+  0,
+  "IaSm4mqETWQ"
+ ],
+ [
+  4,
+  0,
+  "-VGq31rGZlc"
+ ],
+ [
+  0,
+  1,
+  "SP0Hbw9BDr0"
+ ],
+ [
+  1,
+  1,
+  "vVAONtnA2PY"
+ ],
+ [
+  2,
+  1,
+  "RL8cvYFnfDc"
+ ],
+ [
+  3,
+  1,
+  "owJ6tkpMjDY"
+ ],
+ [
+  4,
+  1,
+  "Rr7XbiS0An8"
+ ],
+ [
+  0,
+  2,
+  "A3u7EREaCsE"
+ ],
+ [
+  1,
+  2,
+  "o5cHuJJWTIA"
+ ],
+ [
+  2,
+  2,
+  "YsGD2S9JayU"
+ ],
+ [
+  3,
+  2,
+  "rtT_Jj3LcZ8"
+ ],
+ [
+  4,
+  2,
+  "ceorh2L_Tkc"
+ ],
+ [
+  31,
+  2,
+  "WE64yAxO6Eo"
+ ],
+ [
+  31,
+  2,
+  "j3kiOhZHNd4"
+ ],
+ [
+  32,
+  2,
+  "_QgxulY0z3I"
+ ],
+ [
+  33,
+  2,
+  "a8M1gHPNg68"
+ ],
+ [
+  34,
+  2,
+  "DPTdWcvSKFM"
+ ],
+ [
+  35,
+  2,
+  "A7uxuD4-DL0"
+ ],
+ [
+  36,
+  2,
+  "yEjRs_XbsdI"
+ ],
+ [
+  37,
+  2,
+  "p7Th5rhcmPA"
+ ],
+ [
+  38,
+  2,
+  "qLpPC6TIHn0"
+ ],
+ [
+  39,
+  2,
+  "8kskOgCkDUo"
+ ],
+ [
+  40,
+  2,
+  "fxO0r5tk0BY"
+ ],
+ [
+  41,
+  2,
+  "iZjOhw9T4dw"
+ ],
+ [
+  42,
+  2,
+  "Vn0okZOY110"
+ ],
+ [
+  43,
+  2,
+  "Cj66HgSHQCk"
+ ],
+ [
+  44,
+  2,
+  "PxHc1XlOJKs"
+ ],
+ [
+  45,
+  2,
+  "YmCFF6Be2wI"
+ ],
+ [
+  45,
+  2,
+  "lrFr2rSj-2M"
+ ],
+ [
+  46,
+  2,
+  "i1jhoxUkzhA"
+ ],
+ [
+  46,
+  2,
+  "PHiA_JesNWU"
+ ],
+ [
+  47,
+  2,
+  "3LaB7wAt7dE"
+ ],
+ [
+  48,
+  2,
+  "__9jcQz6hfE"
+ ],
+ [
+  49,
+  2,
+  "A0YuV56qo24"
+ ],
+ [
+  49,
+  2,
+  "KazIoVDpE-U"
+ ],
+ [
+  50,
+  2,
+  "QHjIHyAieNc"
+ ],
+ [
+  50,
+  2,
+  "SjL-wQohLrM"
+ ],
+ [
+  51,
+  2,
+  "Ej4ZnUBQkL0"
+ ],
+ [
+  51,
+  2,
+  "lDTOCuQ48Bo"
+ ],
+ [
+  52,
+  2,
+  "gj7j_8zCSiM"
+ ],
+ [
+  53,
+  2,
+  "JEwTmSsk0qk"
+ ],
+ [
+  54,
+  2,
+  "7M5sr2q351Q"
+ ],
+ [
+  55,
+  2,
+  "XeikJYEnE10"
+ ],
+ [
+  56,
+  2,
+  "pL5FBtI2s-4"
+ ],
+ [
+  57,
+  2,
+  "BRER6QD4Ktw"
+ ],
+ [
+  57,
+  2,
+  "hDkSWpA5iSA"
+ ],
+ [
+  58,
+  2,
+  "g-ce9Dh87-0"
+ ],
+ [
+  58,
+  2,
+  "OD_pTU-h6Cw"
+ ],
+ [
+  59,
+  2,
+  "eXM97529hqI"
+ ],
+ [
+  60,
+  2,
+  "SMQ8KKjIQCk"
+ ],
+ [
+  60,
+  2,
+  "BlVVhXckh1U"
+ ],
+ [
+  61,
+  2,
+  "hpVrG0fZXTA"
+ ],
+ [
+  62,
+  2,
+  "dHyb4lIx0bM"
+ ],
+ [
+  63,
+  2,
+  "_C6kqcGBGeo"
+ ],
+ [
+  64,
+  2,
+  "jIZ_ZgtwAN4"
+ ],
+ [
+  65,
+  2,
+  "2SdsGoV9e8Q"
+ ],
+ [
+  65,
+  2,
+  "vHlo2OvJXxk"
+ ],
+ [
+  66,
+  2,
+  "JJztEJRxxVM"
+ ],
+ [
+  67,
+  2,
+  "ZSEKAWBrRIQ"
+ ],
+ [
+  68,
+  2,
+  "HgwCK2q8l_M"
+ ],
+ [
+  69,
+  2,
+  "wJ0ZZogDxgo"
+ ],
+ [
+  70,
+  2,
+  "58YDW3Jj-uU"
+ ],
+ [
+  71,
+  2,
+  "O36NjgIPC8U"
+ ],
+ [
+  72,
+  2,
+  "D-iNOvCtuiU"
+ ],
+ [
+  73,
+  2,
+  "JEQCuRON6yg"
+ ],
+ [
+  74,
+  2,
+  "YaJT_fx9OWw"
+ ],
+ [
+  75,
+  2,
+  "3F1fP2cMcEc"
+ ],
+ [
+  75,
+  2,
+  "Q_fqv1-xmG0"
+ ],
+ [
+  76,
+  2,
+  "xVpazGuT_2Y"
+ ],
+ [
+  77,
+  2,
+  "i9GRJaq0boE"
+ ],
+ [
+  79,
+  2,
+  "Io8biXLQ4Co"
+ ],
+ [
+  80,
+  2,
+  "AV-OdKkF4UY"
+ ],
+ [
+  81,
+  2,
+  "6hIyIW_Nxq8"
+ ],
+ [
+  82,
+  2,
+  "AxXvSiF3oho"
+ ],
+ [
+  83,
+  2,
+  "NUoklWFhCSk"
+ ],
+ [
+  84,
+  2,
+  "UjmtJmpP4Bo"
+ ],
+ [
+  85,
+  2,
+  "sMxjg9MW87s"
+ ],
+ [
+  85,
+  2,
+  "DmfYpLUHpr8"
+ ],
+ [
+  86,
+  2,
+  "XeEjE4vDnss"
+ ],
+ [
+  87,
+  2,
+  "8XaLtT_3RaE"
+ ],
+ [
+  88,
+  2,
+  "eUtG8mbsZXs"
+ ],
+ [
+  89,
+  2,
+  "QrJPCY6GxlM"
+ ],
+ [
+  90,
+  2,
+  "U2fHpAnmLhU"
+ ],
+ [
+  91,
+  2,
+  "AqMl6ZySGu8"
+ ],
+ [
+  91,
+  2,
+  "-ZZou-TI30Q"
+ ],
+ [
+  92,
+  2,
+  "PSoL_URbbrk"
+ ],
+ [
+  93,
+  2,
+  "zILBVG654v4"
+ ],
+ [
+  94,
+  2,
+  "_G8xV9QSP0w"
+ ],
+ [
+  95,
+  2,
+  "wp4JNkmnDnM"
+ ],
+ [
+  96,
+  2,
+  "koXK-E7DihY"
+ ],
+ [
+  97,
+  2,
+  "QwWl4nen9ro"
+ ],
+ [
+  97,
+  2,
+  "3XTgdtuig4E"
+ ],
+ [
+  98,
+  2,
+  "GDUBixTXJXY"
+ ],
+ [
+  98,
+  2,
+  "3AwGNMWWxd8"
+ ],
+ [
+  99,
+  2,
+  "QryWib2Il1k"
+ ],
+ [
+  100,
+  2,
+  "fOnBtzpZYr0"
+ ],
+ [
+  101,
+  2,
+  "-Xc7Qlw3PPU"
+ ],
+ [
+  102,
+  2,
+  "QNzRAvaT9R4"
+ ],
+ [
+  103,
+  2,
+  "k_hDAsC7q1I"
+ ],
+ [
+  104,
+  2,
+  "CiKPmr3_VlE"
+ ],
+ [
+  105,
+  2,
+  "kSeyIRXElhM"
+ ],
+ [
+  106,
+  2,
+  "3LKtYF4_n0M"
+ ],
+ [
+  107,
+  2,
+  "gtgC6HZhXdA"
+ ],
+ [
+  108,
+  2,
+  "7-7dD2MalpM"
+ ],
+ [
+  109,
+  2,
+  "Q3R51uS5b14"
+ ],
+ [
+  109,
+  2,
+  "GV886dC17A4"
+ ],
+ [
+  110,
+  2,
+  "plpeDUDXniM"
+ ],
+ [
+  111,
+  2,
+  "7eQA3iVyjEw"
+ ],
+ [
+  112,
+  2,
+  "OAXCOwEfD5g"
+ ],
+ [
+  113,
+  2,
+  "jxJuL5iaDNk"
+ ],
+ [
+  31,
+  1,
+  "_7Qez-1h9ZI"
+ ],
+ [
+  33,
+  1,
+  "F3l0ohKeKk4"
+ ],
+ [
+  34,
+  1,
+  "SEwF0Nay6Rk"
+ ],
+ [
+  35,
+  1,
+  "FCPJVCuMsvA"
+ ],
+ [
+  35,
+  1,
+  "wxUHijckY7U"
+ ],
+ [
+  36,
+  1,
+  "JuYuTopqnQU"
+ ],
+ [
+  37,
+  1,
+  "iZZVpjjcJtU"
+ ],
+ [
+  38,
+  1,
+  "aWuoxch_0B4"
+ ],
+ [
+  39,
+  1,
+  "9bMzG6kBnIU"
+ ],
+ [
+  40,
+  1,
+  "Oe3ATLCRvG8"
+ ],
+ [
+  41,
+  1,
+  "Oe3ATLCRvG8"
+ ],
+ [
+  42,
+  1,
+  "NgWnaHt-Fwk"
+ ],
+ [
+  43,
+  1,
+  "_RJD9nCRu3E"
+ ],
+ [
+  44,
+  1,
+  "dMhZEK1WouQ"
+ ],
+ [
+  45,
+  1,
+  "EJlk8neE8l8"
+ ],
+ [
+  45,
+  1,
+  "lUHUURaT3dI"
+ ],
+ [
+  47,
+  1,
+  "RKbTgtVjFxQ"
+ ],
+ [
+  48,
+  1,
+  "NxSQIQy4RQ0"
+ ],
+ [
+  49,
+  1,
+  "e_n1T2yMMk4"
+ ],
+ [
+  49,
+  1,
+  "sgT1W5AVqdE"
+ ],
+ [
+  50,
+  1,
+  "7koKfJWh7uY"
+ ],
+ [
+  50,
+  1,
+  "n0FQfiEAHKk"
+ ],
+ [
+  51,
+  1,
+  "PWnDQCCsCkg"
+ ],
+ [
+  52,
+  1,
+  "sdKDdXbkAsY"
+ ],
+ [
+  53,
+  1,
+  "UKiKQxSBlys"
+ ],
+ [
+  54,
+  1,
+  "Yq6jTiwEVVQ"
+ ],
+ [
+  55,
+  1,
+  "FPLFJm-ixRw"
+ ],
+ [
+  56,
+  1,
+  "kLo3EEtV-CY"
+ ],
+ [
+  57,
+  1,
+  "aMGmLjES9gI"
+ ],
+ [
+  58,
+  1,
+  "Aro0fs9dKvE"
+ ],
+ [
+  59,
+  1,
+  "Zt_pgEspvnE"
+ ],
+ [
+  60,
+  1,
+  "aR5lyB9Vawo"
+ ],
+ [
+  60,
+  1,
+  "jdqYBRxumHE"
+ ],
+ [
+  61,
+  1,
+  "prHQTp_IJds"
+ ],
+ [
+  62,
+  1,
+  "ZIu5OmQiwGo"
+ ],
+ [
+  62,
+  1,
+  "qCZb5FmD5-k"
+ ],
+ [
+  63,
+  1,
+  "mr8R1sqwTh8"
+ ],
+ [
+  64,
+  1,
+  "7YjR9UnxcK0"
+ ],
+ [
+  64,
+  1,
+  "rSSP-zGaN9w"
+ ],
+ [
+  65,
+  1,
+  "MHa4OSdLkOM"
+ ],
+ [
+  66,
+  1,
+  "k0UIAaOJRYg"
+ ],
+ [
+  67,
+  1,
+  "bPSn8tvp7x0"
+ ],
+ [
+  69,
+  1,
+  "Zs8QAUlUUE0"
+ ],
+ [
+  70,
+  1,
+  "kfFdMDx-2Zc"
+ ],
+ [
+  72,
+  1,
+  "ja9Y7obYDH0"
+ ],
+ [
+  73,
+  1,
+  "wSyFoEE8mR0"
+ ],
+ [
+  74,
+  1,
+  "Xemwmkl3ip8"
+ ],
+ [
+  74,
+  1,
+  "yLohdJdPmX4"
+ ],
+ [
+  75,
+  1,
+  "_oj6u5b92iY"
+ ],
+ [
+  76,
+  1,
+  "don6UITaw-w"
+ ],
+ [
+  77,
+  1,
+  "BvT5mE0s4UE"
+ ],
+ [
+  77,
+  1,
+  "XMia-UbjKYk"
+ ],
+ [
+  78,
+  1,
+  "Tua8S9gfFJo"
+ ],
+ [
+  79,
+  1,
+  "ZS_LgoaOUU8"
+ ],
+ [
+  80,
+  1,
+  "w9FZ2PYMJNg"
+ ],
+ [
+  83,
+  1,
+  "yCqlJ4YIZkg"
+ ],
+ [
+  84,
+  1,
+  "7iIs20ocoYw"
+ ],
+ [
+  85,
+  1,
+  "GP3zIsIzGgw"
+ ],
+ [
+  86,
+  1,
+  "18PY98vkPxA"
+ ],
+ [
+  87,
+  1,
+  "GeIz8l1-1gc"
+ ],
+ [
+  88,
+  1,
+  "kFHgFONakco"
+ ],
+ [
+  89,
+  1,
+  "4m1zfZ3i29E"
+ ],
+ [
+  91,
+  1,
+  "5icVnkBh2BE"
+ ],
+ [
+  92,
+  1,
+  "trVlD4kTIGM"
+ ],
+ [
+  96,
+  1,
+  "aQzcdb9qtiI"
+ ],
+ [
+  97,
+  1,
+  "XBEBurc9Xzk"
+ ],
+ [
+  97,
+  1,
+  "VzmFj2mGhw0"
+ ],
+ [
+  99,
+  1,
+  "3ukK0x-0GVY"
+ ],
+ [
+  100,
+  1,
+  "0hIgYOvwAZQ"
+ ],
+ [
+  102,
+  1,
+  "nrWAASyz31M"
+ ],
+ [
+  103,
+  1,
+  "vhNWGScsZ8g"
+ ],
+ [
+  104,
+  1,
+  "NStw4FCnElM"
+ ],
+ [
+  105,
+  1,
+  "e9fiJXE_90g"
+ ],
+ [
+  106,
+  1,
+  "8HeDETJfKiQ"
+ ],
+ [
+  106,
+  1,
+  "_PxJfz6z53s"
+ ],
+ [
+  107,
+  1,
+  "N2JAR0M51gI"
+ ],
+ [
+  108,
+  1,
+  "c2peyORg4cM"
+ ],
+ [
+  109,
+  1,
+  "i9gxv2VkypQ"
+ ],
+ [
+  110,
+  1,
+  "nzp75BQsyfo"
+ ],
+ [
+  112,
+  1,
+  "P5t61TKFKrg"
+ ],
+ [
+  30,
+  0,
+  "Afnt_rLHUAk"
+ ],
+ [
+  31,
+  0,
+  "y61HqO5m1U4"
+ ],
+ [
+  32,
+  0,
+  "BwJXdmtAGao"
+ ],
+ [
+  33,
+  0,
+  "u0TEdMVLfdA"
+ ],
+ [
+  34,
+  0,
+  "_B-5MPjhv-0"
+ ],
+ [
+  35,
+  0,
+  "c7Dp77UFoRY"
+ ],
+ [
+  36,
+  0,
+  "FS_-ANGZMpg"
+ ],
+ [
+  37,
+  0,
+  "kOPUQHnitB4"
+ ],
+ [
+  38,
+  0,
+  "4aP2bgJHvLU"
+ ],
+ [
+  39,
+  0,
+  "AWs-WJpIXa0"
+ ],
+ [
+  40,
+  0,
+  "qN4qoSvqOoY"
+ ],
+ [
+  41,
+  0,
+  "S-H34yP1Vhs"
+ ],
+ [
+  42,
+  0,
+  "ykNvh2157eo"
+ ],
+ [
+  43,
+  0,
+  "JHtzRTE6Cro"
+ ],
+ [
+  43,
+  0,
+  "O_0PSsUie6I"
+ ],
+ [
+  44,
+  0,
+  "mtz9BZT7Y74"
+ ],
+ [
+  45,
+  0,
+  "Af-Ox-dqKSo"
+ ],
+ [
+  46,
+  0,
+  "cTqpsmWW0Gg"
+ ],
+ [
+  47,
+  0,
+  "ruJzAYO5z8k"
+ ],
+ [
+  48,
+  0,
+  "BRvNblPsVaQ"
+ ],
+ [
+  49,
+  0,
+  "ANXhirQYrO4"
+ ],
+ [
+  50,
+  0,
+  "_hw-p5R2WpQ"
+ ],
+ [
+  51,
+  0,
+  "uC8Ku8_GuS4"
+ ],
+ [
+  52,
+  0,
+  "XBm_NxPaFLg"
+ ],
+ [
+  53,
+  0,
+  "0nFaa2V9Zpg"
+ ],
+ [
+  60,
+  0,
+  "h5A760AsQt8"
+ ],
+ [
+  61,
+  0,
+  "bTUG6HgoLUU"
+ ],
+ [
+  62,
+  0,
+  "1_g5swb56yY"
+ ],
+ [
+  63,
+  0,
+  "IbKm3gKSSX4"
+ ],
+ [
+  64,
+  0,
+  "KwYPUwM38Jc"
+ ],
+ [
+  64,
+  0,
+  "7h61toowqls"
+ ],
+ [
+  66,
+  0,
+  "p1H2L1hZjxw"
+ ],
+ [
+  66,
+  0,
+  "WeWXPNXmSVo"
+ ],
+ [
+  69,
+  0,
+  "qdPoD15h3ZU"
+ ],
+ [
+  71,
+  0,
+  "ryCGXiIPlRI"
+ ],
+ [
+  73,
+  0,
+  "LQ3NNdM-XN4"
+ ],
+ [
+  74,
+  0,
+  "E9sCwLAweJE"
+ ],
+ [
+  78,
+  0,
+  "ucFZyUDJ3n4"
+ ],
+ [
+  79,
+  0,
+  "UzL4DipJ7QU"
+ ],
+ [
+  80,
+  0,
+  "k1GF5s9hfsA"
+ ],
+ [
+  81,
+  0,
+  "6Q7g-NnAGME"
+ ],
+ [
+  82,
+  0,
+  "FEWU_F3qzYs"
+ ],
+ [
+  83,
+  0,
+  "7LtKuIpYIEE"
+ ],
+ [
+  85,
+  0,
+  "ik6xKBdHbxs"
+ ],
+ [
+  86,
+  0,
+  "s0p4SCg3cA8"
+ ],
+ [
+  87,
+  0,
+  "AMEoOyOuRvA"
+ ],
+ [
+  88,
+  0,
+  "b6VihVWdNGg"
+ ],
+ [
+  90,
+  0,
+  "XmMeDxLdLuk"
+ ],
+ [
+  92,
+  0,
+  "zMfs-3xQjpg"
+ ],
+ [
+  93,
+  0,
+  "u9Gp2d3MU4Q"
+ ],
+ [
+  97,
+  0,
+  "V6DehyWqZ5k"
+ ],
+ [
+  98,
+  0,
+  "IQEfsEZ7pBY"
+ ],
+ [
+  99,
+  0,
+  "WGR0AFFaxwE"
+ ],
+ [
+  100,
+  0,
+  "WyQGeX3qE9Q"
+ ],
+ [
+  101,
+  0,
+  "v9krdfj5Su8"
+ ],
+ [
+  102,
+  0,
+  "krcmIa0nOL8"
+ ],
+ [
+  103,
+  0,
+  "S7jmczTh41M"
+ ],
+ [
+  104,
+  0,
+  "8makBUgQs2Y"
+ ],
+ [
+  105,
+  0,
+  "c_Y7tWPj1ag"
+ ],
+ [
+  106,
+  0,
+  "Ai0MV7twEBE"
+ ],
+ [
+  107,
+  0,
+  "Eeurp5vpCrc"
+ ],
+ [
+  109,
+  0,
+  "9uvbcsUF6vo"
+ ],
+ [
+  110,
+  0,
+  "3rfLhqRrBn0"
+ ],
+ [
+  111,
+  0,
+  "3mWsKH2513U"
+ ],
+ [
+  112,
+  0,
+  "MHJrCZtzKkI"
+ ],
+ [
+  113,
+  0,
+  "Wg0RwwZMM88"
+ ],
+ [
+  115,
+  2,
+  "O6kBwWhFUYs"
+ ],
+ [
+  116,
+  2,
+  "6S3FVtxVz-o"
+ ],
+ [
+  117,
+  2,
+  "gmpM__rNPwc"
+ ],
+ [
+  118,
+  2,
+  "U5Akio8LmXs"
+ ],
+ [
+  119,
+  2,
+  "0o1JNFw3sQw"
+ ],
+ [
+  121,
+  2,
+  "iPDPELa8HDc"
+ ],
+ [
+  123,
+  2,
+  "cp9SL1gpQIQ"
+ ],
+ [
+  125,
+  2,
+  "kkVZn-DP7O4"
+ ],
+ [
+  126,
+  2,
+  "pMfiLA_eESs"
+ ],
+ [
+  127,
+  2,
+  "9-NJ4GAQY98"
+ ],
+ [
+  128,
+  2,
+  "u5FzknAoc68"
+ ],
+ [
+  129,
+  2,
+  "x5rht6osSZw"
+ ],
+ [
+  130,
+  2,
+  "rRQT59LkJN4"
+ ],
+ [
+  131,
+  2,
+  "n_b-rMfwbR8"
+ ],
+ [
+  132,
+  2,
+  "08vtoJEbMGw"
+ ],
+ [
+  133,
+  2,
+  "CHMO98Po3qo"
+ ],
+ [
+  134,
+  2,
+  "g6R2BCukkLg"
+ ],
+ [
+  135,
+  2,
+  "pVAMMz3kH9Q"
+ ],
+ [
+  136,
+  2,
+  "Otu-bM9M86Q"
+ ],
+ [
+  137,
+  2,
+  "0iwjHXsTAo4"
+ ],
+ [
+  138,
+  2,
+  "qUYDBXG1cGg"
+ ],
+ [
+  139,
+  2,
+  "M7z-Q1RmguI"
+ ],
+ [
+  140,
+  2,
+  "_2YaSDV_4G4"
+ ],
+ [
+  141,
+  2,
+  "78Rst1c2gZA"
+ ],
+ [
+  142,
+  2,
+  "NaoV4yOiCdM"
+ ],
+ [
+  143,
+  2,
+  "WEdESDw8rTQ"
+ ],
+ [
+  144,
+  2,
+  "JIj36_X5cB8"
+ ],
+ [
+  145,
+  2,
+  "k4lroTU2z7Y"
+ ],
+ [
+  145,
+  2,
+  "hT8cLr2LV1s"
+ ],
+ [
+  146,
+  2,
+  "oXZqKb2-uag"
+ ],
+ [
+  147,
+  2,
+  "y-9JeJ913Mw"
+ ],
+ [
+  148,
+  2,
+  "Lzo2h9MH1UI"
+ ],
+ [
+  149,
+  2,
+  "KoPJvHpaqw8"
+ ],
+ [
+  150,
+  2,
+  "O8gkpm0AS3U"
+ ],
+ [
+  151,
+  2,
+  "-m6wWeIRxPY"
+ ],
+ [
+  152,
+  2,
+  "RI2ytROdN50"
+ ],
+ [
+  153,
+  2,
+  "sB2WxO6u7Wo"
+ ],
+ [
+  154,
+  2,
+  "cGc_ytRU10c"
+ ],
+ [
+  154,
+  2,
+  "SfR6bvDVeq4"
+ ],
+ [
+  155,
+  2,
+  "8UTPivx5G14"
+ ],
+ [
+  114,
+  0,
+  "JnhDK2chWEk"
+ ],
+ [
+  115,
+  0,
+  "OmCPPHa9zHY"
+ ],
+ [
+  116,
+  0,
+  "FdOCkjb-t58"
+ ],
+ [
+  118,
+  0,
+  "uE44GJDJQ9o"
+ ],
+ [
+  119,
+  0,
+  "1IIVimo46mc"
+ ],
+ [
+  120,
+  0,
+  "jyMPkvofN20"
+ ],
+ [
+  121,
+  0,
+  "UHHWK3sRTD8"
+ ],
+ [
+  122,
+  0,
+  "_HOW_zFRCpk"
+ ],
+ [
+  123,
+  0,
+  "WS1UCIdjLao"
+ ],
+ [
+  124,
+  0,
+  "5Ws8q45lgSo"
+ ],
+ [
+  126,
+  0,
+  "xlxaa9YhT6A"
+ ],
+ [
+  127,
+  0,
+  "5ThiEJ4Xnf4"
+ ],
+ [
+  129,
+  0,
+  "N_aSoxK0KN4"
+ ],
+ [
+  130,
+  0,
+  "Rh8y8_myC3Y"
+ ],
+ [
+  131,
+  0,
+  "hzuJHNnmSRM"
+ ],
+ [
+  134,
+  0,
+  "6tYH4lifTjE"
+ ],
+ [
+  136,
+  0,
+  "3hadjkaJ-gE"
+ ],
+ [
+  137,
+  0,
+  "HfXa7Jq9seI"
+ ],
+ [
+  142,
+  0,
+  "mLLMNdQr0uA"
+ ],
+ [
+  144,
+  0,
+  "_1iSClnYkWs"
+ ],
+ [
+  147,
+  0,
+  "An5cKzgOheo"
+ ],
+ [
+  151,
+  0,
+  "FX5vkzc9yHA"
+ ],
+ [
+  153,
+  0,
+  "Wdl3Uaw4Hao"
+ ],
+ [
+  155,
+  0,
+  "tOSh1NcmGfU"
+ ],
+ [
+  114,
+  1,
+  "Lc79W9d92ZU"
+ ],
+ [
+  115,
+  1,
+  "goq8hWZFQ8E"
+ ],
+ [
+  116,
+  1,
+  "zvQJRAmJcLM"
+ ],
+ [
+  119,
+  1,
+  "5jQPPjfJlhk"
+ ],
+ [
+  120,
+  1,
+  "zvQJRAmJcLM"
+ ],
+ [
+  125,
+  1,
+  "L1pJPAdzlak"
+ ],
+ [
+  126,
+  1,
+  "9Dsgnnroafk"
+ ],
+ [
+  128,
+  1,
+  "GWKa0ZRf_yw"
+ ],
+ [
+  130,
+  1,
+  "r6cGarZ41_I"
+ ],
+ [
+  132,
+  1,
+  "ELU8rU_NOKc"
+ ],
+ [
+  139,
+  1,
+  "EVglS8FtBhk"
+ ],
+ [
+  143,
+  1,
+  "2-uRX8GgnqI"
+ ],
+ [
+  149,
+  1,
+  "RShi4_jQyCI"
+ ],
+ [
+  151,
+  1,
+  "fEnA1gRZEZM"
+ ],
+ [
+  155,
+  1,
+  "SgfcY9HJD1g"
+ ]
+]
+const modelIndex={
+ "1": [
+  [
+   "bDcKWgMEH5g",
+   "06:02",
+   2
+  ]
+ ],
+ "4": [
+  [
+   "bDcKWgMEH5g",
+   "01:00:18",
+   2
+  ]
+ ],
+ "2": [
+  [
+   "hNyBe8qTcZI",
+   "01:24:14",
+   2
+  ]
+ ],
+ "3": [
+  [
+   "hNyBe8qTcZI",
+   "34:50",
+   2
+  ]
+ ],
+ "5": [
+  [
+   "hNyBe8qTcZI",
+   "31:25",
+   2
+  ]
+ ],
+ "6": [
+  [
+   "hNyBe8qTcZI",
+   "09:16",
+   2
+  ]
+ ],
+ "7": [
+  [
+   "hNyBe8qTcZI",
+   "01:11:00",
+   2
+  ],
+  [
+   "GwPnGTU0sHc",
+   "02:03:14",
+   2
+  ]
+ ],
+ "10": [
+  [
+   "hNyBe8qTcZI",
+   "59:45",
+   2
+  ]
+ ],
+ "20": [
+  [
+   "hNyBe8qTcZI",
+   "24:00",
+   2
+  ],
+  [
+   "YsNSmVs2Eqs",
+   "1:16:49",
+   1
+  ]
+ ],
+ "16": [
+  [
+   "hNyBe8qTcZI",
+   "09:16",
+   2
+  ]
+ ],
+ "9": [
+  [
+   "GwPnGTU0sHc",
+   "02:19:15",
+   2
+  ],
+  [
+   "CiGP59JWv6o",
+   "",
+   2
+  ]
+ ],
+ "11": [
+  [
+   "GwPnGTU0sHc",
+   "02:40:07",
+   2
+  ],
+  [
+   "kEzh4k4diYc",
+   "",
+   0
+  ]
+ ],
+ "12": [
+  [
+   "GwPnGTU0sHc",
+   "01:36:41",
+   2
+  ],
+  [
+   "YsNSmVs2Eqs",
+   "1:47:25",
+   1
+  ]
+ ],
+ "14": [
+  [
+   "GwPnGTU0sHc",
+   "01:12:36",
+   2
+  ],
+  [
+   "YsNSmVs2Eqs",
+   "2:16:00",
+   1
+  ],
+  [
+   "yASCycDg6M4",
+   "",
+   3
+  ]
+ ],
+ "18": [
+  [
+   "GwPnGTU0sHc",
+   "01:02:10",
+   2
+  ]
+ ],
+ "15": [
+  [
+   "YsNSmVs2Eqs",
+   "2:16:00",
+   1
+  ]
+ ],
+ "21": [
+  [
+   "ZZl11hVDrx0",
+   "03:22",
+   2
+  ]
+ ],
+ "24": [
+  [
+   "qOE12-rfwwQ",
+   "",
+   2
+  ]
+ ],
+ "26": [
+  [
+   "r9jW9ikIWwk",
+   "",
+   2
+  ]
+ ],
+ "27": [
+  [
+   "r9jW9ikIWwk",
+   "",
+   2
+  ]
+ ],
+ "28": [
+  [
+   "4SQJZp4mztE",
+   "",
+   2
+  ]
+ ],
+ "29": [
+  [
+   "GO7xH9B7dzE",
+   "",
+   3
+  ]
+ ],
+ "33": [
+  [
+   "fcQESMxWdQ8",
+   "",
+   2
+  ]
+ ],
+ "31": [
+  [
+   "yYFiGbfzYxw",
+   "21:59:59",
+   2
+  ]
+ ],
+ "35": [
+  [
+   "yYFiGbfzYxw",
+   "21:59:59",
+   2
+  ]
+ ],
+ "111": [
+  [
+   "yYFiGbfzYxw",
+   "10:57:33",
+   2
+  ],
+  [
+   "CkO9PczcpXc",
+   "",
+   0
+  ]
+ ],
+ "112": [
+  [
+   "yYFiGbfzYxw",
+   "11:31:55",
+   2
+  ],
+  [
+   "AKTb9bAO-mk",
+   "",
+   2
+  ]
+ ],
+ "116": [
+  [
+   "yYFiGbfzYxw",
+   "11:31:55",
+   2
+  ],
+  [
+   "PhnRiQwpGpw",
+   "",
+   3
+  ]
+ ],
+ "119": [
+  [
+   "yYFiGbfzYxw",
+   "13:27:29",
+   2
+  ],
+  [
+   "t83mCYfCw2o",
+   "",
+   3
+  ]
+ ],
+ "258": [
+  [
+   "djt7HNVSYYg",
+   "25:00",
+   3
+  ],
+  [
+   "Voyi0ooIZ5w",
+   "",
+   0
+  ]
+ ],
+ "259": [
+  [
+   "djt7HNVSYYg",
+   "42:58",
+   3
+  ],
+  [
+   "KFBwTnpOCWk",
+   "",
+   3
+  ]
+ ],
+ "260": [
+  [
+   "djt7HNVSYYg",
+   "6:16",
+   3
+  ]
+ ],
+ "261": [
+  [
+   "djt7HNVSYYg",
+   "38:08",
+   3
+  ],
+  [
+   "AtJ-kRmduNQ",
+   "",
+   3
+  ]
+ ],
+ "264": [
+  [
+   "djt7HNVSYYg",
+   "41:19",
+   3
+  ],
+  [
+   "y9mIGqrf_mM",
+   "",
+   3
+  ]
+ ],
+ "38": [
+  [
+   "dMQoloYC2WQ",
+   "01:10:48",
+   2
+  ]
+ ],
+ "39": [
+  [
+   "dMQoloYC2WQ",
+   "01:51:56",
+   2
+  ]
+ ],
+ "40": [
+  [
+   "dMQoloYC2WQ",
+   "00:17:58",
+   2
+  ],
+  [
+   "gdYPdRIRwOg",
+   "",
+   3
+  ]
+ ],
+ "34": [
+  [
+   "dMQoloYC2WQ",
+   "02:08:44",
+   2
+  ]
+ ],
+ "43": [
+  [
+   "UKYZeoXpr_M",
+   "02:35",
+   2
+  ]
+ ],
+ "45": [
+  [
+   "UKYZeoXpr_M",
+   "01:07:07",
+   2
+  ],
+  [
+   "f9VdNFu3sAU",
+   "",
+   0
+  ]
+ ],
+ "52": [
+  [
+   "UKYZeoXpr_M",
+   "01:07:07",
+   2
+  ]
+ ],
+ "50": [
+  [
+   "UKYZeoXpr_M",
+   "01:26:25",
+   2
+  ]
+ ],
+ "51": [
+  [
+   "UKYZeoXpr_M",
+   "03:19:51",
+   2
+  ],
+  [
+   "q7FRdcYSoiI",
+   "",
+   3
+  ]
+ ],
+ "55": [
+  [
+   "UKYZeoXpr_M",
+   "01:43:28",
+   2
+  ]
+ ],
+ "56": [
+  [
+   "UKYZeoXpr_M",
+   "02:30:33",
+   2
+  ],
+  [
+   "5PGRVs_UW2I",
+   "",
+   2
+  ]
+ ],
+ "57": [
+  [
+   "UKYZeoXpr_M",
+   "02:51:03",
+   2
+  ]
+ ],
+ "58": [
+  [
+   "UKYZeoXpr_M",
+   "02:51:03",
+   2
+  ]
+ ],
+ "60": [
+  [
+   "UKYZeoXpr_M",
+   "02:59:40",
+   2
+  ]
+ ],
+ "61": [
+  [
+   "UKYZeoXpr_M",
+   "01:56:15",
+   2
+  ],
+  [
+   "5272m3BKNUo",
+   "",
+   2
+  ]
+ ],
+ "62": [
+  [
+   "UKYZeoXpr_M",
+   "03:07:37",
+   2
+  ]
+ ],
+ "63": [
+  [
+   "UKYZeoXpr_M",
+   "03:10:04",
+   2
+  ]
+ ],
+ "65": [
+  [
+   "UKYZeoXpr_M",
+   "01:35:18",
+   2
+  ],
+  [
+   "YoyT3W4IH1s",
+   "12:50:36",
+   2
+  ],
+  [
+   "Wwxk7h55T88",
+   "",
+   2
+  ]
+ ],
+ "49": [
+  [
+   "YoyT3W4IH1s",
+   "03:40:21",
+   2
+  ],
+  [
+   "tuLRNDSY-hs",
+   "",
+   0
+  ]
+ ],
+ "53": [
+  [
+   "YoyT3W4IH1s",
+   "07:19:56",
+   2
+  ]
+ ],
+ "66": [
+  [
+   "GdNPL1BviKU",
+   "16:35",
+   2
+  ],
+  [
+   "yjMYUyYMviI",
+   "6:37",
+   2
+  ]
+ ],
+ "69": [
+  [
+   "GdNPL1BviKU",
+   "6:15:47",
+   2
+  ]
+ ],
+ "76": [
+  [
+   "GdNPL1BviKU",
+   "3:00:26",
+   2
+  ]
+ ],
+ "85": [
+  [
+   "GdNPL1BviKU",
+   "6:02:28",
+   2
+  ],
+  [
+   "yjMYUyYMviI",
+   "33:21",
+   2
+  ]
+ ],
+ "90": [
+  [
+   "GdNPL1BviKU",
+   "1:25:01",
+   2
+  ],
+  [
+   "yjMYUyYMviI",
+   "1:43:31",
+   2
+  ]
+ ],
+ "93": [
+  [
+   "GdNPL1BviKU",
+   "3:28:46",
+   2
+  ],
+  [
+   "vtZuGHatKPI",
+   "",
+   2
+  ]
+ ],
+ "67": [
+  [
+   "yjMYUyYMviI",
+   "14:08",
+   2
+  ]
+ ],
+ "68": [
+  [
+   "yjMYUyYMviI",
+   "14:08",
+   2
+  ]
+ ],
+ "70": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "71": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "72": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "73": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "74": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "75": [
+  [
+   "yjMYUyYMviI",
+   "48:07",
+   2
+  ]
+ ],
+ "88": [
+  [
+   "yjMYUyYMviI",
+   "1:00:39",
+   2
+  ]
+ ],
+ "89": [
+  [
+   "yjMYUyYMviI",
+   "1:43:31",
+   2
+  ]
+ ],
+ "95": [
+  [
+   "Rw8kEuHCT0A",
+   "02:40",
+   2
+  ]
+ ],
+ "96": [
+  [
+   "Rw8kEuHCT0A",
+   "02:40",
+   2
+  ]
+ ],
+ "97": [
+  [
+   "Rw8kEuHCT0A",
+   "04:45",
+   2
+  ]
+ ],
+ "98": [
+  [
+   "Rw8kEuHCT0A",
+   "04:45",
+   2
+  ]
+ ],
+ "102": [
+  [
+   "cu0VY_Pv3XY",
+   "2:45",
+   2
+  ]
+ ],
+ "108": [
+  [
+   "cu0VY_Pv3XY",
+   "17:49",
+   2
+  ]
+ ],
+ "115": [
+  [
+   "cu0VY_Pv3XY",
+   "17:49",
+   2
+  ]
+ ],
+ "109": [
+  [
+   "cu0VY_Pv3XY",
+   "15:35",
+   2
+  ]
+ ],
+ "110": [
+  [
+   "cu0VY_Pv3XY",
+   "11:43",
+   2
+  ]
+ ],
+ "118": [
+  [
+   "cu0VY_Pv3XY",
+   "43:11",
+   2
+  ],
+  [
+   "cRHwh18blSI",
+   "",
+   2
+  ]
+ ],
+ "120": [
+  [
+   "cu0VY_Pv3XY",
+   "36:25",
+   2
+  ]
+ ],
+ "123": [
+  [
+   "Ph4odWxnhII",
+   "09:31:12",
+   2
+  ]
+ ],
+ "124": [
+  [
+   "Ph4odWxnhII",
+   "06:59:08",
+   2
+  ]
+ ],
+ "131": [
+  [
+   "Ph4odWxnhII",
+   "06:59:08",
+   2
+  ]
+ ],
+ "125": [
+  [
+   "Ph4odWxnhII",
+   "01:55",
+   2
+  ],
+  [
+   "6xC84u6MmAA",
+   "11:23",
+   2
+  ]
+ ],
+ "126": [
+  [
+   "Ph4odWxnhII",
+   "14:36",
+   2
+  ]
+ ],
+ "127": [
+  [
+   "Ph4odWxnhII",
+   "14:36",
+   2
+  ]
+ ],
+ "128": [
+  [
+   "Ph4odWxnhII",
+   "04:09:23",
+   2
+  ],
+  [
+   "6xC84u6MmAA",
+   "20:33",
+   2
+  ]
+ ],
+ "129": [
+  [
+   "Ph4odWxnhII",
+   "58:41",
+   2
+  ]
+ ],
+ "130": [
+  [
+   "Ph4odWxnhII",
+   "02:11:27",
+   2
+  ],
+  [
+   "6xC84u6MmAA",
+   "34:15",
+   2
+  ],
+  [
+   "YCKqewM5CPg",
+   "",
+   3
+  ]
+ ],
+ "132": [
+  [
+   "Ph4odWxnhII",
+   "09:15:42",
+   2
+  ]
+ ],
+ "133": [
+  [
+   "Ph4odWxnhII",
+   "16:46:43",
+   2
+  ],
+  [
+   "6xC84u6MmAA",
+   "42:26",
+   2
+  ]
+ ],
+ "134": [
+  [
+   "Ph4odWxnhII",
+   "17:26:05",
+   2
+  ]
+ ],
+ "135": [
+  [
+   "Ph4odWxnhII",
+   "12:22:22",
+   2
+  ]
+ ],
+ "136": [
+  [
+   "Ph4odWxnhII",
+   "12:56:23",
+   2
+  ]
+ ],
+ "137": [
+  [
+   "Ph4odWxnhII",
+   "12:56:23",
+   2
+  ]
+ ],
+ "138": [
+  [
+   "Ph4odWxnhII",
+   "14:05:37",
+   2
+  ]
+ ],
+ "139": [
+  [
+   "A71oklOOEJc",
+   "3:57",
+   2
+  ],
+  [
+   "g1ORsCUAC-s",
+   "01:10:20",
+   1
+  ]
+ ],
+ "140": [
+  [
+   "A71oklOOEJc",
+   "20:46",
+   2
+  ],
+  [
+   "g1ORsCUAC-s",
+   "02:12:58",
+   1
+  ]
+ ],
+ "141": [
+  [
+   "A71oklOOEJc",
+   "9:15",
+   2
+  ],
+  [
+   "g1ORsCUAC-s",
+   "42:37",
+   1
+  ]
+ ],
+ "148": [
+  [
+   "A71oklOOEJc",
+   "33:05",
+   2
+  ],
+  [
+   "g1ORsCUAC-s",
+   "04:18:40",
+   1
+  ]
+ ],
+ "151": [
+  [
+   "A71oklOOEJc",
+   "50:16",
+   2
+  ],
+  [
+   "HJmO7zYaSI8",
+   "03:23:42",
+   3
+  ]
+ ],
+ "147": [
+  [
+   "g1ORsCUAC-s",
+   "03:46:59",
+   1
+  ]
+ ],
+ "143": [
+  [
+   "g1ORsCUAC-s",
+   "04:47:51",
+   1
+  ],
+  [
+   "HJmO7zYaSI8",
+   "02:17:18",
+   3
+  ],
+  [
+   "tyCR5TZoUwk",
+   "24:00",
+   2
+  ]
+ ],
+ "144": [
+  [
+   "g1ORsCUAC-s",
+   "04:47:51",
+   1
+  ],
+  [
+   "HJmO7zYaSI8",
+   "02:17:18",
+   3
+  ],
+  [
+   "tyCR5TZoUwk",
+   "43:48",
+   2
+  ]
+ ],
+ "142": [
+  [
+   "HJmO7zYaSI8",
+   "02:17:18",
+   3
+  ],
+  [
+   "62Zsku6wd7Y",
+   "",
+   3
+  ],
+  [
+   "tyCR5TZoUwk",
+   "10:23",
+   2
+  ]
+ ],
+ "150": [
+  [
+   "HJmO7zYaSI8",
+   "04:01:03",
+   3
+  ]
+ ],
+ "152": [
+  [
+   "o_Jjrd-O3hc",
+   "11:45",
+   2
+  ]
+ ],
+ "153": [
+  [
+   "o_Jjrd-O3hc",
+   "07:05",
+   2
+  ]
+ ],
+ "154": [
+  [
+   "o_Jjrd-O3hc",
+   "04:31",
+   2
+  ]
+ ],
+ "155": [
+  [
+   "xzGvCcDpNjM",
+   "02:20:43",
+   2
+  ],
+  [
+   "C3sG7L9f8NM",
+   "",
+   2
+  ]
+ ],
+ "156": [
+  [
+   "xzGvCcDpNjM",
+   "49:49",
+   2
+  ]
+ ],
+ "157": [
+  [
+   "xzGvCcDpNjM",
+   "31:34",
+   2
+  ]
+ ],
+ "158": [
+  [
+   "xzGvCcDpNjM",
+   "01:41:43",
+   2
+  ]
+ ],
+ "159": [
+  [
+   "xzGvCcDpNjM",
+   "02:49:30",
+   2
+  ]
+ ],
+ "162": [
+  [
+   "xzGvCcDpNjM",
+   "03:24:28",
+   2
+  ]
+ ],
+ "165": [
+  [
+   "_U_8MxbOD2s",
+   "06:21:55",
+   2
+  ],
+  [
+   "2dCplGCTai8",
+   "",
+   2
+  ]
+ ],
+ "167": [
+  [
+   "_U_8MxbOD2s",
+   "01:31:22",
+   2
+  ],
+  [
+   "fDDleken4YM",
+   "",
+   3
+  ]
+ ],
+ "171": [
+  [
+   "Dp71SV3Hizo",
+   "08:36",
+   2
+  ],
+  [
+   "1rgkryk0FTk",
+   "",
+   2
+  ]
+ ],
+ "172": [
+  [
+   "v7jHiZNRzqk",
+   "05:27",
+   2
+  ]
+ ],
+ "174": [
+  [
+   "v7jHiZNRzqk",
+   "33:49",
+   2
+  ]
+ ],
+ "176": [
+  [
+   "v7jHiZNRzqk",
+   "03:41:29",
+   2
+  ],
+  [
+   "70XBKFZWNC4",
+   "",
+   2
+  ]
+ ],
+ "177": [
+  [
+   "v7jHiZNRzqk",
+   "03:08:25",
+   2
+  ],
+  [
+   "xs2hMTlhwEo",
+   "",
+   2
+  ]
+ ],
+ "178": [
+  [
+   "v7jHiZNRzqk",
+   "03:34:34",
+   2
+  ]
+ ],
+ "185": [
+  [
+   "65qRPRlZpPw",
+   "09:07",
+   2
+  ]
+ ],
+ "186": [
+  [
+   "65qRPRlZpPw",
+   "50:33",
+   2
+  ]
+ ],
+ "187": [
+  [
+   "65qRPRlZpPw",
+   "01:18:24",
+   2
+  ]
+ ],
+ "188": [
+  [
+   "65qRPRlZpPw",
+   "01:00:31",
+   2
+  ]
+ ],
+ "189": [
+  [
+   "65qRPRlZpPw",
+   "01:25:18",
+   2
+  ]
+ ],
+ "190": [
+  [
+   "65qRPRlZpPw",
+   "57:04",
+   2
+  ]
+ ],
+ "192": [
+  [
+   "65qRPRlZpPw",
+   "04:01:20",
+   2
+  ]
+ ],
+ "193": [
+  [
+   "65qRPRlZpPw",
+   "03:51:22",
+   2
+  ]
+ ],
+ "201": [
+  [
+   "65qRPRlZpPw",
+   "03:45:00",
+   2
+  ]
+ ],
+ "202": [
+  [
+   "65qRPRlZpPw",
+   "03:40:01",
+   2
+  ]
+ ],
+ "203": [
+  [
+   "65qRPRlZpPw",
+   "01:51:58",
+   2
+  ]
+ ],
+ "207": [
+  [
+   "65qRPRlZpPw",
+   "04:30:36",
+   2
+  ]
+ ],
+ "210": [
+  [
+   "65qRPRlZpPw",
+   "04:30:36",
+   2
+  ]
+ ],
+ "208": [
+  [
+   "65qRPRlZpPw",
+   "01:11:34",
+   2
+  ]
+ ],
+ "209": [
+  [
+   "65qRPRlZpPw",
+   "02:49:35",
+   2
+  ]
+ ],
+ "213": [
+  [
+   "65qRPRlZpPw",
+   "04:45:22",
+   2
+  ]
+ ],
+ "214": [
+  [
+   "65qRPRlZpPw",
+   "04:53:20",
+   2
+  ]
+ ],
+ "223": [
+  [
+   "65qRPRlZpPw",
+   "02:15:52",
+   2
+  ]
+ ],
+ "216": [
+  [
+   "CNFbs7DTedE",
+   "02:16:34",
+   2
+  ]
+ ],
+ "217": [
+  [
+   "CNFbs7DTedE",
+   "35:00",
+   2
+  ]
+ ],
+ "218": [
+  [
+   "CNFbs7DTedE",
+   "03:32:57",
+   2
+  ]
+ ],
+ "219": [
+  [
+   "CNFbs7DTedE",
+   "05:27:34",
+   2
+  ]
+ ],
+ "220": [
+  [
+   "CNFbs7DTedE",
+   "04:19:12",
+   2
+  ]
+ ],
+ "195": [
+  [
+   "DhmYVzNm1eA",
+   "01:55:03",
+   2
+  ],
+  [
+   "FkiPIpp6eRw",
+   "",
+   3
+  ]
+ ],
+ "224": [
+  [
+   "DhmYVzNm1eA",
+   "01:55:03",
+   2
+  ]
+ ],
+ "196": [
+  [
+   "DhmYVzNm1eA",
+   "02:04:20",
+   2
+  ]
+ ],
+ "225": [
+  [
+   "DhmYVzNm1eA",
+   "02:04:20",
+   2
+  ]
+ ],
+ "198": [
+  [
+   "DhmYVzNm1eA",
+   "02:17:21",
+   2
+  ]
+ ],
+ "199": [
+  [
+   "DhmYVzNm1eA",
+   "02:13:30",
+   2
+  ],
+  [
+   "lYqlvNo6WkA",
+   "",
+   3
+  ]
+ ],
+ "200": [
+  [
+   "DhmYVzNm1eA",
+   "03:29:57",
+   2
+  ]
+ ],
+ "230": [
+  [
+   "DhmYVzNm1eA",
+   "03:29:57",
+   2
+  ]
+ ],
+ "205": [
+  [
+   "DhmYVzNm1eA",
+   "04:57:06",
+   2
+  ]
+ ],
+ "206": [
+  [
+   "DhmYVzNm1eA",
+   "04:04:22",
+   2
+  ]
+ ],
+ "228": [
+  [
+   "DhmYVzNm1eA",
+   "02:27:13",
+   2
+  ]
+ ],
+ "231": [
+  [
+   "DhmYVzNm1eA",
+   "04:39:09",
+   2
+  ]
+ ],
+ "232": [
+  [
+   "DhmYVzNm1eA",
+   "03:49:33",
+   2
+  ]
+ ],
+ "221": [
+  [
+   "g3IoculYbfI",
+   "02:30:58",
+   2
+  ]
+ ],
+ "222": [
+  [
+   "g3IoculYbfI",
+   "01:46:02",
+   2
+  ]
+ ],
+ "234": [
+  [
+   "g3IoculYbfI",
+   "10:38:51",
+   2
+  ],
+  [
+   "rLJbKk2qjOE",
+   "03:40",
+   2
+  ]
+ ],
+ "235": [
+  [
+   "g3IoculYbfI",
+   "10:38:51",
+   2
+  ]
+ ],
+ "237": [
+  [
+   "g3IoculYbfI",
+   "15:14:55",
+   2
+  ]
+ ],
+ "238": [
+  [
+   "g3IoculYbfI",
+   "15:14:55",
+   2
+  ],
+  [
+   "7p3YR2wYT7U",
+   "",
+   0
+  ]
+ ],
+ "239": [
+  [
+   "g3IoculYbfI",
+   "18:01:42",
+   2
+  ]
+ ],
+ "240": [
+  [
+   "g3IoculYbfI",
+   "17:26:01",
+   2
+  ]
+ ],
+ "243": [
+  [
+   "g3IoculYbfI",
+   "14:40:18",
+   2
+  ],
+  [
+   "rLJbKk2qjOE",
+   "36:18",
+   2
+  ]
+ ],
+ "244": [
+  [
+   "g3IoculYbfI",
+   "16:56:39",
+   2
+  ],
+  [
+   "mbeMy_7H5Jw",
+   "08:43:57",
+   2
+  ],
+  [
+   "5tBcXkvPaIQ",
+   "",
+   2
+  ]
+ ],
+ "245": [
+  [
+   "g3IoculYbfI",
+   "24:47:44",
+   2
+  ],
+  [
+   "rLJbKk2qjOE",
+   "20:25",
+   2
+  ]
+ ],
+ "246": [
+  [
+   "g3IoculYbfI",
+   "26:12:26",
+   2
+  ]
+ ],
+ "249": [
+  [
+   "g3IoculYbfI",
+   "17:51:28",
+   2
+  ]
+ ],
+ "229": [
+  [
+   "mbeMy_7H5Jw",
+   "01:53:08",
+   2
+  ]
+ ],
+ "233": [
+  [
+   "mbeMy_7H5Jw",
+   "01:29:03",
+   2
+  ]
+ ],
+ "236": [
+  [
+   "rLJbKk2qjOE",
+   "10:17",
+   2
+  ]
+ ],
+ "270": [
+  [
+   "2b4kFdxra8E",
+   "17:06",
+   2
+  ]
+ ],
+ "13": [
+  [
+   "n8KceyGqi04",
+   "",
+   2
+  ]
+ ],
+ "17": [
+  [
+   "rJnbDdSDiW4",
+   "",
+   2
+  ]
+ ],
+ "92": [
+  [
+   "m2mk7Oc0HFc",
+   "",
+   2
+  ]
+ ],
+ "30": [
+  [
+   "4vNdP7QXzK0",
+   "",
+   2
+  ]
+ ],
+ "107": [
+  [
+   "RV7cn6tRwwQ",
+   "",
+   2
+  ]
+ ],
+ "121": [
+  [
+   "yaTDkptSNZM",
+   "",
+   2
+  ]
+ ],
+ "163": [
+  [
+   "MW-SX89e9v0",
+   "",
+   1
+  ]
+ ],
+ "250": [
+  [
+   "goq8hWZFQ8E",
+   "",
+   1
+  ]
+ ],
+ "54": [
+  [
+   "FiZ9wpQAFwc",
+   "",
+   0
+  ]
+ ],
+ "169": [
+  [
+   "2js57xlkI6A",
+   "",
+   0
+  ]
+ ],
+ "170": [
+  [
+   "hTRYzJcZCxQ",
+   "",
+   0
+  ]
+ ],
+ "179": [
+  [
+   "zVnXBu0oqTc",
+   "",
+   0
+  ]
+ ],
+ "212": [
+  [
+   "VPcyDm37gPI",
+   "",
+   0
+  ]
+ ],
+ "8": [
+  [
+   "R2uYt9mUGY0",
+   "",
+   3
+  ]
+ ],
+ "25": [
+  [
+   "06uvz4uWoDI",
+   "",
+   3
+  ]
+ ],
+ "42": [
+  [
+   "z4U6H29FDDI",
+   "",
+   3
+  ]
+ ],
+ "46": [
+  [
+   "2vkCNtNjxcs",
+   "",
+   3
+  ]
+ ],
+ "80": [
+  [
+   "AhfzMI2ezHk",
+   "",
+   3
+  ]
+ ],
+ "91": [
+  [
+   "C1LJ5b_jFZM",
+   "",
+   3
+  ]
+ ],
+ "160": [
+  [
+   "N8Ol6iOPDSI",
+   "",
+   3
+  ]
+ ],
+ "168": [
+  [
+   "KU-bg6qMwGQ",
+   "",
+   3
+  ]
+ ],
+ "191": [
+  [
+   "mPZhHAqVU7U",
+   "",
+   3
+  ]
+ ],
+ "204": [
+  [
+   "ShKrN8i8nLI",
+   "",
+   3
+  ]
+ ],
+ "211": [
+  [
+   "np5iOe6ikbY",
+   "",
+   3
+  ]
+ ],
+ "215": [
+  [
+   "qcYBvvYpcEs",
+   "",
+   3
+  ]
+ ],
+ "241": [
+  [
+   "0FwyKFN3-8E",
+   "",
+   3
+  ]
+ ],
+ "251": [
+  [
+   "gaMZAtTjwG0",
+   "",
+   3
+  ]
+ ],
+ "252": [
+  [
+   "Ekuq5HV8f9A",
+   "",
+   3
+  ]
+ ],
+ "253": [
+  [
+   "EDjfuPMYP2Q",
+   "",
+   3
+  ]
+ ],
+ "254": [
+  [
+   "o_Ee9OTZSX4",
+   "",
+   3
+  ]
+ ],
+ "255": [
+  [
+   "y7gfccjxNcc",
+   "",
+   3
+  ]
+ ],
+ "257": [
+  [
+   "qngpjLdAkrI",
+   "",
+   3
+  ]
+ ],
+ "262": [
+  [
+   "K48fN_0TPBA",
+   "",
+   3
+  ]
+ ],
+ "263": [
+  [
+   "CfNpgDLSV8k",
+   "",
+   3
+  ]
+ ],
+ "266": [
+  [
+   "7Mo0NDsVpFw",
+   "",
+   3
+  ]
+ ],
+ "265": [
+  [
+   "kkVZn-DP7O4",
+   "",
+   2
+  ]
+ ],
+ "161": [
+  [
+   "XmkbgBv86xg",
+   "",
+   3
+  ]
+ ],
+ "64": [
+  [
+   "3RsWlqV8mZs",
+   "07:05",
+   0
+  ]
+ ],
+ "83": [
+  [
+   "YJMY-RyB0BY",
+   "",
+   3
+  ]
+ ],
+ "87": [
+  [
+   "KtSrU3FsxBE",
+   "",
+   2
+  ]
+ ],
+ "94": [
+  [
+   "yYFiGbfzYxw",
+   "05:14:25",
+   2
+  ]
+ ],
+ "103": [
+  [
+   "Ff0484s-vTM",
+   "",
+   0
+  ]
+ ],
+ "145": [
+  [
+   "tyCR5TZoUwk",
+   "40:40",
+   2
+  ]
+ ],
+ "149": [
+  [
+   "tyCR5TZoUwk",
+   "26:31",
+   2
+  ]
+ ],
+ "37": [
+  [
+   "fZKAitKbhFQ",
+   "",
+   1
+  ],
+  [
+   "Nyk94d1UhxQ",
+   "",
+   0
+  ]
+ ],
+ "268": [
+  [
+   "xCmXeF0yQ2Y",
+   "4:34",
+   2
+  ]
+ ],
+ "267": [
+  [
+   "Ase66Bko1PM",
+   "",
+   2
+  ]
+ ],
+ "269": [
+  [
+   "kefJGCQkZiQ",
+   "",
+   2
+  ]
+ ],
+ "41": [
+  [
+   "obSsKyXc-7w",
+   "",
+   2
+  ]
+ ],
+ "48": [
+  [
+   "Vb1OSeV5-I4",
+   "",
+   2
+  ]
+ ],
+ "59": [
+  [
+   "OaMyTwlGbYA",
+   "",
+   2
+  ]
+ ],
+ "77": [
+  [
+   "TG3jppl4nkQ",
+   "",
+   2
+  ]
+ ],
+ "86": [
+  [
+   "Ri3iCwEZGjA",
+   "",
+   2
+  ]
+ ],
+ "104": [
+  [
+   "wnyuhi5cyQE",
+   "",
+   2
+  ]
+ ],
+ "106": [
+  [
+   "ABPFJZ6bnzU",
+   "",
+   2
+  ]
+ ],
+ "114": [
+  [
+   "K7UI8ic7fM8",
+   "",
+   2
+  ]
+ ],
+ "122": [
+  [
+   "EiIrVD7O9wA",
+   "",
+   2
+  ]
+ ],
+ "183": [
+  [
+   "mhOP25xTrHk",
+   "",
+   2
+  ]
+ ],
+ "184": [
+  [
+   "8yFmhkgSplQ",
+   "",
+   2
+  ]
+ ],
+ "256": [
+  [
+   "3NJ5Y655KtM",
+   "",
+   2
+  ]
+ ],
+ "22": [
+  [
+   "VTSs4bwOps4",
+   "",
+   0
+  ]
+ ],
+ "44": [
+  [
+   "KXhIn_n0pfc",
+   "",
+   0
+  ]
+ ],
+ "47": [
+  [
+   "Fxw63eUxSBQ",
+   "",
+   0
+  ]
+ ],
+ "117": [
+  [
+   "n-sJ5DTbQ74",
+   "",
+   0
+  ]
+ ],
+ "164": [
+  [
+   "Sd5HLiPp54Q",
+   "",
+   0
+  ]
+ ],
+ "173": [
+  [
+   "hc3hk294leY",
+   "",
+   0
+  ]
+ ],
+ "175": [
+  [
+   "7_L80w4SY2s",
+   "",
+   0
+  ]
+ ],
+ "197": [
+  [
+   "_HEF49sraFg",
+   "",
+   0
+  ]
+ ],
+ "247": [
+  [
+   "y6bL80Ojqm4",
+   "",
+   0
+  ]
+ ],
+ "248": [
+  [
+   "0tc_fga-Tq0",
+   "",
+   0
+  ]
+ ],
+ "19": [
+  [
+   "k8NaZulXEDE",
+   "",
+   3
+  ]
+ ],
+ "23": [
+  [
+   "3-QJ5hGHA8c",
+   "",
+   3
+  ]
+ ],
+ "36": [
+  [
+   "Nyk94d1UhxQ",
+   "",
+   3
+  ]
+ ],
+ "78": [
+  [
+   "3_kzMpY_kTs",
+   "",
+   3
+  ]
+ ],
+ "79": [
+  [
+   "cNhQDnwczHI",
+   "",
+   3
+  ]
+ ],
+ "81": [
+  [
+   "f4gmFTVn_Mc",
+   "",
+   3
+  ]
+ ],
+ "84": [
+  [
+   "VR6mMP9Xcys",
+   "",
+   3
+  ]
+ ],
+ "100": [
+  [
+   "aBEWPYZQT18",
+   "",
+   3
+  ]
+ ],
+ "101": [
+  [
+   "aS9ySvAyCyQ",
+   "",
+   3
+  ]
+ ],
+ "105": [
+  [
+   "Y_2KYAxeie8",
+   "",
+   3
+  ]
+ ],
+ "113": [
+  [
+   "PhnRiQwpGpw",
+   "",
+   3
+  ]
+ ],
+ "146": [
+  [
+   "ouurQNicxHk",
+   "",
+   3
+  ]
+ ],
+ "166": [
+  [
+   "gVU9XXjtCXw",
+   "",
+   3
+  ]
+ ],
+ "180": [
+  [
+   "wpLJKuBZaTc",
+   "",
+   3
+  ]
+ ],
+ "181": [
+  [
+   "TG-bm-aIxug",
+   "",
+   3
+  ]
+ ],
+ "182": [
+  [
+   "v_A-0fa_hI0",
+   "",
+   3
+  ]
+ ],
+ "194": [
+  [
+   "9OE35jAUveI",
+   "",
+   3
+  ]
+ ],
+ "226": [
+  [
+   "AGd4K0MrgsY",
+   "",
+   3
+  ]
+ ],
+ "227": [
+  [
+   "JZzbXwyvhgY",
+   "",
+   3
+  ]
+ ],
+ "242": [
+  [
+   "LVziASS_4F8",
+   "",
+   3
+  ]
+ ]
+}
+
 // Linked video catalogue. Each entry uses the corresponding lesson index and language.
 const curated=[[33,0,"chjmnCSPnbw","The 8 Parts of Speech in English Grammar (+ Free PDF & Quiz)","English with Lucy"],[47,0,"CmqOXaSUpFo","How to Use the Passive Voice in English - English Grammar Lesson","Oxford Online English"],[48,0,"eplQBhE0-Hg","REPORTED SPEECH in English - Indirect Speech | Reported Speech | Direct Speech (+ Free PDF & Quiz)","English with Lucy"],[33,2,"cDxobNb3gD4","Parts of Speech | Fundamentals of English Grammar | Basic English Grammar | Part-1 | Rani Mam","English With Rani Mam"],[45,2,"-TR7nJu5Je8","Subject - Verb - Agreement  | English Grammar || SSC CGL 2023 || English With Rani Ma'am","English With Rani Mam"],[47,2,"0M_TRliuBkc","Active and Passive voice asked in recent Exams held in 2025 || Eduquity Pattern | Rani Ma'am","English With Rani Mam"],[48,2,"dHQermxTTf0","Narration in English grammar || Direct - Indirect Speech || English With Rani Ma'am","English With Rani Mam"],[49,2,"juO0XMsbZW4","Spotting Errors asked in SSC CGL 2025  | English With Rani Ma'am","English With Rani Mam"],[54,2,"vmtWBMiYIOY","One Word Substitution asked in SSC CGL 2022  | Vocabulary | By Rani Ma'am","English With Rani Mam"],[56,2,"91oXa-dbb_E","Cloze Test + PQRS + Passage | SSC CGL Mains 2025 | Demo - 1 | English With Rani Ma'am","English With Rani Mam"],[34,1,"soqcP88kg34","English Nouns Class for SSC CGL CHSL AP-TS SI Police Constable in Telugu by Sreenivaslu Reddy Sir","EVEREST COACHING POINT"],[45,1,"pb4lyOBWV78","SUBJECT VERB AGREEMENT DEMO CLASS (ONLINE COACHING) FOR SSC- CGL |B. SREENIVASULU REDDY DIRECTOR","EVEREST COACHING POINT"],[47,1,"RKbTgtVjFxQ","10 మార్కులు పక్కా!  ACTIVE VOICE & PASSIVE VOICE | One Shot Marathon | SSC  | BY Srinivasulu sir","EVEREST COACHING POINT"],[49,1,"c9PynEhg3ho","ERROR DETECTION MEGA MARATHON 🔥 | English Grammar Tricks | B.srinivasulu reddy sir","EVEREST COACHING POINT"],[54,1,"Y4jCQoTGBFU","TARGET-SSC CGL 2025 | EDUQUITY PATTERN || ONE WORD SUBSTITUTES CLASS-1 | English Rapid Revision","EVEREST COACHING POINT"],[58,1,"Aro0fs9dKvE","TARGET-SSC CGL 2025 | EDUQUITY PATTERN || READING COMPREHENSION CLASS-1 | English Rapid Revision","EVEREST COACHING POINT"],[60,2,"V3UBUlkXZ50","Set-92 ||NUMBER SERIES || MISSING NUMBER || SSC CGL 2023 QUESTIONS  | CLASS-1 | PIYUSH VARSHNEY SIR","Reasoning By Piyush Varshney"],[61,2,"2x7GdSIsNTg","🔥 Analogy – New Pattern One Shot 🔥🎯 Complete Class | By Piyush Sir","Reasoning By Piyush Varshney"],[62,2,"8zOWO_loKZk","SSC CGL 2026 | SSC CGL Reasoning Coding And Decoding | Coding Decoding By Piyush Varshney | Class #3","Reasoning By Piyush Varshney"],[64,2,"V-Z_USTfbW8","🔥 Ranking – New Pattern One Shot 🔥🎯 Complete Class By Piyush Sir","Reasoning By Piyush Varshney"],[66,2,"6RHVWvcQnqc","REASONING BOOK WITH PIYUSH VARSHNEY || CHAPTER-24 || VENN DIAGRAM (वेन आरेख) ||SOL-1","Reasoning By Piyush Varshney"],[69,2,"dZv4EJURMzw","SSC 2025 प्रथम बैच | Reasoning Counting Figures Class For SSC | Reasoning Class By Piyush Varshney","Reasoning By Piyush Varshney"],[60,1,"jdqYBRxumHE","🎯 Number Series Tricks, Concepts, Shortcuts & PYQs | Reasoning Classes by Ramesh Sir","Ramesh Sir Maths Class"],[62,1,"QHrabIShGQI","Coding Decoding classes in telugu | Part - 1 | Reasoning tricks | CJS Academy","CJS Academy"],[66,1,"jkcof042tbg","Reasoning | Class-27 | Venn diagrams | in Telugu","41 days"],[67,1,"tsmrUHF2QFY","Reasoning - Mirror Images Basics in Telugu | SSC CGL | RRB | LTX Classes |","LTX IAS Classes"],[68,1,"okjrB9PjC6s","Paper Cutting & Folding I Reasoning Tricks in Telugu I Useful to NMMS, NTSE & All Exams I Ramesh Sir","Ramesh Sir Maths Class"],[69,1,"6NLAKDPMM0w","ఫిగర్‌లో ట్రయాంగిల్స్ 4? తప్పు! 🔥 Counting Triangles | Counting Figures Reasoning Tricks in Telugu","ElevateX Prep - Competitive Exam Prep in Telugu"],[61,0,"t7zRboobwAA","Non Verbal Analogy - Tricks & Shortcuts for Placement tests, Job Interviews & Exams","CareerRide"],[62,0,"wwN3mJ-b4FY","Coding and Decoding - Tricks & Shortcuts for 2026 - 2027 Placement tests, Job Interviews & Exams","CareerRide"],[64,0,"eqAv6kLEJIk","Order and Ranking -Tricks & Shortcuts for Placement tests,Job Interviews & Exams | Logical Reasoning","CareerRide"],[68,0,"uwhTAYEeZiw","Paper Folding & Paper Cutting - 1 Simple Technique (Examrace - Dr. Manishika) | NTSE | Aptitude","Examrace (UPSC, NET, NCERT, ICSE ...)"],[73,2,"UcSh5Is8XNM","SSC CGL 2026: Indus Valley Civilization | Don't Skip This Class","PARMAR CLIPS"],[74,2,"J7QAzZyF56w","RRB NTPC GK HOT TOPIC 2026 | MAURYAN DYNASTY | ANCIENT HISTORY BY PARMAR SIR | PARMAR SSC CLIPS","PARMAR CLIPS"],[77,2,"Vc3tDvULznI","MODERN HISTORY FOR SSC | INDIAN NATIONAL CONGRESS | FRB BY PARMAR SSC","PARMAR SSC"],[80,2,"6LjqpYTs-UA","INDIAN RIVERS | GEOGRAPHY | SSC STENO GK HOT TOPICS 2026 | PARMAR SIR","PARMAR CLIPS"],[85,2,"7To0HgESH8c","Stop Memorizing..! Understand FUNDAMENTAL RIGHTS Forever.","PARMAR CLIPS"],[86,2,"q8xYxFN2ejo","POLITY FOR SSC EXAMS 2025 | PARLIAMENT | FRB 2.0 BY PARMAR SIR","PARMAR SSC"],[89,2,"QrJPCY6GxlM","MOTION | SSC PHYSICS LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR","PARMAR SSC"],[91,2,"DZIgrznRLFE","SCIENCE FOR SSC EXAMS 2025 | ATOM & ITS STRUCTURE | FRB 2.0","PARMAR SSC"],[92,2,"PSoL_URbbrk","CELL | BIOLOGY LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR","PARMAR SSC"],[94,2,"XXF-tqWeR98","CLASSICAL DANCES OF INDIA | SSC STATIC GK | SSC GD HOT TOPIC | CGL & CHSL MAINS • MTS • RRB NTPC","PARMAR CLIPS"],[73,1,"zhvs33X9FfU","Indus Valley Civilization Complete Class | Indian History | AP/TG SI & PC 2026 | Ancient Indian","Chandan Logics - TELUGU"],[74,1,"AOOIkLdkFTY","#6|| MAURYA EMPIRE 🔥 || ANCIENT HISTORY IN TELUGU || ALL SSC & RRB PYQs || ALL COMPETITIVE EXAMS ||","Sujitha mam Classes"],[77,1,"r5VhetOn6TM","Indian National Movement – Gandhian Phase | Complete Indian History in Telugu | SSC, RRB, Police","Chandan Logics - TELUGU"],[80,1,"Lfiro_0mIOA","Indian Geography | Peninsular River System in India | Concept to Question | SSC CGL | River System","Chandan Logics"],[85,1,"juABQq90V1U","🔥 Indian Polity ( భారత రాజ్యాంగం ) Fundamental Rights, DPSP &  Fundamental Duties for All Exams 🔥","Chandan Logics - TELUGU"],[86,1,"gi0t3RtPhZ8","Parliamentary System in India Complete Lecture | Indian Polity ( భారత రాజ్యాంగం )","Chandan Logics - TELUGU"],[89,1,"x0VasErsLYI","జడత్వం  | Inertia - Newton's First Law of motion | Laws of Motion | Physics Class 11","Studious Telugu"],[91,1,"BWTm0l_Ux6c","Atomic Structure introduction in Telugu | పరమాణు నిర్మాణం | Chemistry classes in Telugu","Sreedhar's CCE - SSC & RAILWAY For Telugu Students"],[92,1,"zz3_ltJMlLE","General Science - Biology | Part 1| Telugu | For All Govt Exams |బయాలజీ స్కోర్ పెంచే మాస్టర్ సిరీస్!","Jayanth Tutorials"],[86,0,"hSwAcKKhyi4","How Does the Indian Parliament Function? | Indian Polity | Praveen Mishra | StudyIQ","StudyIQ IAS: English"],[91,0,"nfHoNaqe0lo","NCERT Science Class 9 Chapter 3 | Rahul Saigaonker l StudyIQ IAS English","StudyIQ IAS: English"],[92,0,"OhbOwKOvxWM","NCERT Science Class 9 Chapter 5 | Rahul Saigaonker l StudyIQ IAS English","StudyIQ IAS: English"],[94,0,"am5nP3dGD0U","SANSKRITI : THE SERIES OF ART & CULTURE FOR UPSC  | StudyIQ IAS English","StudyIQ IAS: English"],[101,2,"iGzyCEzuqtM","Day-4 कम्प्यूटर मेमोरी 🔥CET 2026 Computer Class || CET Computer Class By Rakesh Saini Sir","The Exam World"],[104,2,"4sc31A5M8B4","Computer Keyboard in Hindi | Keyboard All Keys Details | Computer Basic Course |On Screen Keyboard-4","Gyanyagya"],[105,2,"YHSLkNzLuqc","Microsoft Word Tutorial (हिंदी) - Complete MS-Word Tutorial for Beginners","Learn More"],[106,2,"x2mo2wF1Z0A","Excel Basic Formulas & Functions Beginners ke liye Full Tutorial (Hindi)","GULAB GURU"],[107,2,"yt9fw5rekJw","MS PowerPoint Complete Basics in Hindi | Computer Class for Beginners | PPT for Exams","SHREERAM CLASSES BIKANER"],[110,2,"s9z0gCxL_Ss","🔥 Computer Network & Internet One Shot | Networking Data Communication Computer By Labh Singh Nain","LSN Computer"],[112,2,"jLjHJPw6FQk","Home Row+Upper Row Practice|| अब टाइपिंग का सारा डर खत्म || टाइपिंग सीखे शुरू से by Rakesh sir","Dausa Computer Wala"],[104,1,"NStw4FCnElM","Computer Basic Shortcut Keys in Telugu | Computer Class, 22 | Keyboard Shortcuts in Telugu","Shiva Tutorials"],[105,1,"7CvFCXTc6KI","Ms-Word 2023 Tutorial in Telugu ( తెలుగులో ) || Learn Basic to Adv Ms-Word in Telugu 3 Hour's ||","Computers adda"],[106,1,"C2ns6cU4_HE","Excel Basic Formulas In Telugu | MS Office In Telugu | 7Hills","7 Hills"],[107,1,"tvWPPTws8VQ","PPT Introduction | Unit-1 | Video-1 | #ppt Tutorials in Telugu | #TeluguSoft","Telugu Soft"],[110,1,"nzp75BQsyfo","Computer Networks Full Course in Telugu | Networking tutorial in telugu | 6 Hours One Shot","College Coders"],[112,1,"5ucna_Cxw98","Typing Class 1 | Typing Course in Telugu | Typing Tutorial in Telugu | Keyboard Typing in Telugu","Shiva Tutorials"],[101,0,"fpnE6UAfbtU","Registers and RAM: Crash Course Computer Science #6","CrashCourse"],[104,0,"DALQ7XR1Yv4","Top Windows 10 Shortcut Keys","Kevin Stratvert"],[105,0,"5Im87VPQZ_0","Microsoft Word Tutorial for Beginners","Kevin Stratvert"],[106,0,"Y8xhrUa3KH4","Excel Formulas and Functions | Full Course","Kevin Stratvert"],[107,0,"l5Ij7nUy9UQ","PowerPoint Tutorial for Beginners","Kevin Stratvert"],[110,0,"MwxMsaFFycg","IP addresses and DNS | Internet 101 | Computer Science | Khan Academy","Khan Academy"],[112,0,"gfFHkqJZ7so","Touch Typing: Home Row Essentials (Lesson 1)","Anson Alexander"],[116,2,"gF8Evv_JO7U","प्रसरण एवं मानक विचलन | Variance & Standard Deviation | Statistics (सांख्यिकी) | By Gautam sir","TANDAV CLASSES"],[118,2,"42OSuVeVM_c","Chapter -3 Statistical Methods in Hindi | Least Squares, Correlation & Regression | AIML SEM-3","IGNOU MCA & Gpm Maths"],[119,2,"w4B_S_DFqfg","Conditional Probability | By GP Sir","Dr.Gajendra Purohit"],[121,2,"LCOkKBUFvS8","Statistics:Data Collection and Sampling Techniques:  Urdu  / Hindi","Saima Academy"],[116,1,"Lc79W9d92ZU","Complete Statistics Course in Telugu | 6 Hours Full Course for Data Analytics & Data Science","saikiranudayana"],[119,1,"e8sdgF5pwdI","Probability - One Shot | JEE + EAPCET 2027 Maths | AP & TG Class 11 & 12 | HVS 3.0 | Pawan Sir","Vedantu Telugu"],[116,0,"HvDqbzu0i0E","Statistics: Standard deviation | Descriptive statistics | Probability and Statistics | Khan Academy","Khan Academy"],[118,0,"ROpbdO-gRUo","Correlation and causality | Statistical studies | Probability and Statistics | Khan Academy","Khan Academy"],[119,0,"6xPkG2pA-TU","Calculating conditional probability | Probability and Statistics | Khan Academy","Khan Academy"],[121,0,"be9e-Q-jC-0","Sampling: Simple Random, Convenience, systematic, cluster, stratified - Statistics Help","Dr Nic's Maths and Stats"],[130,2,"YiW_kZwn28c","Journal Entries Class 11 | Part 1 How to Record Transactions | Accountancy | CA Parag Gupta","CA Parag Gupta"],[131,2,"ACAc7_9ldZw","Trial Balance One Shot | Making Trial Balance from Ledger | Start to End | in Hindi | Account","Accounts Funda"],[132,2,"c4qb_W-Ama0","Bank Reconciliation Statement Full Course | BRS One Shot ✅  | Basic To Advance  | In Hindi","Accounts Funda"],[143,2,"WEdESDw8rTQ","Demand & Supply | मांग एवं पूर्ति | SSC CGL/CHSL | Theory + MCQs","Allrounder GS"],[144,2,"8xxOLIELqU0","12th-Economics (Hindi), Price Elasticity of Demand[Percentage Method] मांग की लोच","The Mentor : Ravi Kashyap Sir"],[149,2,"wAtl-kqCFIg","Class 03 | राष्ट्रीय आय – अर्थ एवं अवधारणाएं | GDP, GNP, NDP, NNP Explained (Hindi)","The Economics Guru"],[153,2,"lOZBnfGx9ak","Class 12 Economics Chapter-5 मुद्रा और बैंकिंग (Money And Banking) Part-1 In Hindi By Prashant Sir","RSSP (Roshan Sah Study Point)"],[130,1,"yi24ls8HcIU","Journal entries and Ledger Postings| CA Sampath Kumar | తెలుగు","Sampath Classes - Hyd"],[131,1,"WR-Ia2kyC8s","Introduction of Trial Balance  (Part 1) | In Telugu | By Sriram Ca Academy| Subbu","Subbu's Accounting classes"],[132,1,"Z0m-cjRj-JU","1. Bank Reconciliation Statement - Introduction In Telugu","Accounts In Telugu By Prof Devika Bhatnagar"],[149,1,"upHscR5Zcqw","L2: National Income (Part 1) | Indian Economy Free Classes | UPSC | APPSC | TGPSC","Tara IAS - Sairam Sampatirao Education"],[148,1,"he-CzZCBKf4","Indian Economy Complete Marathon 2026 | Telugu | Full Syllabus in One Video | For All Govt Exams!","Jayanth Tutorials"],[130,0,"Y-_Q3rANyxU","How JOURNAL ENTRIES Work (in Accounting)","Accounting Stuff"],[131,0,"1P40YL7378I","What is a Trial Balance?","Accounting Stuff"],[132,0,"zhmO3DM3YiY","How To Do A Bank Reconciliation (EASY WAY)","Accounting Stuff"],[143,0,"aH_XC6EAzXE","Y1 3) Demand and the Demand Curve","EconplusDal"],[144,0,"nOlOf_KEnrw","Y1 10) Price Elasticity of Demand - PED","EconplusDal"],[149,0,"2IOGqrsWoMc","National Income","NCERT OFFICIAL"],[58,0,"J1tdSLAycpc","How to Improve Your English Reading Skills - 4 Steps to Improve Now!","Oxford Online English"],[51,0,"zx2tLg0NVpg","6 Minute Vocabulary: How to use antonyms","BBC Learning English"],[73,0,"n7ndRwqJYDM","Indus Valley Civilization: Crash Course World History #2","CrashCourse"],[89,0,"kKKM8Y-u7ds","Newton's Laws: Crash Course Physics #5","CrashCourse"],[66,0,"XVXN6DBD4z8","Representation of sets using Venn diagram | Sets | TG Grade 10 | Math | Khan Academy","Khan Academy India - English"],[31,0,"1YuVXT1YwXU","100 English phrases pronunciation and vocabulary lesson","English with Lucy"],[40,1,"6rXoxkAb75U","English Tenses Basics Class-1 for SSC CGL CHSL CPO STENO GD Constable by Sreenivasulu Reddy Sir","EVEREST COACHING POINT"],[74,0,"P0zrLZrlyko","Chandragupta, Ashoka and the Maurya Empire  | World History | Khan Academy","Khan Academy"],[85,0,"xw8HSfVgA_k","Importance Of Fundamental Rights In A Democracy | Class 9 | Learn With BYJU'S","BYJU'S"],[113,0,"noFH14HA0k0","How to Type Faster","Howcast"],[36,0,"ryRu8zFCKZE","Articles - 6 Minute Grammar","BBC Learning English"],[65,0,"LRdLhfDupMU","Blood Relations - Tricks & Shortcuts for 2026 - 2027 Placement tests, Job Interviews & Exams","CareerRide"]]
 const linkedLessons=[0,1,7,8,8,0,1,8,8,8,0,1,8,8,10,10,40,40,45,45,34,34,36,40,32,31,63,65,70,70,65,65,63,63,65,80,86,86,84,73,79,80,86,99,99,99,99,99,99,112,112,112,112,115,115,119,126,114,115,115,115,129,129,142,143,129,143,129,128,143]
@@ -1440,10 +9112,10 @@ const studioList=(s,l)=>filmBank.filter(([i,k,code],j)=>lessons[i][0]===s&&l===k
 const videoLabel=t=>t.replace(/[🔥🎯🚨👇📌]/gu,'').split(/\s*[|]+\s*/).filter(x=>x.trim().length>=10)[0]?.trim()||t
 const minutes=v=>Math.round(v/60)
 function subjectTile(s,dest='Subject'){
- let total=by(s).length,info=dest==='Lectures',list=s===0?planSections.flatMap(c=>courseTracks(c)).map(x=>x[0]):studioList(s,D.sub[s]??D.lang).map(x=>x[2]),a=info?list.filter(videoDone).length:count(s)
+ let total=by(s).length,info=dest==='Lectures',list=courseKeys(s),a=info?list.filter(i=>topicSeen(i)).length:count(s)
  return `<article class="subTile" style="--tint:${tints[s]};--paint:${paints[s]}">
  <button class="openTile" onclick="go('${dest}',${s})"><span class="subArt">${draw(s)}<span>${ui('go')}</span></span>
- <span class="tileTitle">${courseNames[s]}</span><small>${info?`${list.length} classes · ${langs[D.sub[s]??D.lang]}`:`${total} lessons · ${a} mastered`}</small></button>
+ <span class="tileTitle">${courseNames[s]}</span><small>${info?`${list.length} topics · 2026`:`${total} lessons · ${a} mastered`}</small></button>
  ${info?`<div class="subFoot">${a} watched ${ui('play')}</div>`:`<div class="subFoot">${link(ui('play')+' Videos','Lectures',s,'ghost')}${s===5?link(ui('pencil')+' Type','Typing lab',0,'ghost'):link(ui('pencil')+' Practice','Practice',s,'ghost')}</div>`}</article>`
 }
 function studioHome(){
@@ -1459,19 +9131,19 @@ function studioHome(){
  <div class="grid lower"><div class="card"><h3>Study activity</h3>${chart()}</div><div class="card"><h3>Revision queue</h3><p>${due().length?due().length+' topics ready to review':'Finish a practice set to schedule your next review.'}</p>${link('Open revision →','Revision')}</div></div>`
 }
 function libraryHome(){
- return `<div class="headline"><h1>Video classes</h1>${link('My subjects '+ui('go'),'Dashboard',0,'ghost')}</div><p>Choose a subject to see its classes in study order. Change the language inside the subject.</p><div class="subGrid">${subjects.map((_,s)=>subjectTile(s,'Lectures')).join('')}</div>`
+ return `<div class="headline"><h1>Video classes</h1>${link('My subjects '+ui('go'),'Dashboard',0,'ghost')}</div><p>Choose a subject. Watch one class per topic, then practise. The main list shows 2026 uploads. Older classes are optional.</p><div class="subGrid">${subjects.map((_,s)=>subjectTile(s,'Lectures')).join('')}</div>`
 }
 function courseTop(s,video=false){
  let l=D.sub[s]??D.lang
  return `<div class="crumb">${link(video?'Video classes':'My subjects',video?'Video library':'Dashboard',0,'ghost')} <span>/</span> ${courseNames[s]}</div>
  <div class="subHero" style="background:${tints[s]}"><div><span class="kicker">${s>=6?'Post-specific paper':s===5?'Skill test':'SSC CGL'}</span>
- <h1>${courseNames[s]}</h1><span>${video?(s===0?'26 chapters · 266 models':studioList(s,l).length+' classes · '+langs[l]):count(s)+' of '+by(s).length+' lessons mastered'}</span></div>${draw(s)}</div>
+ <h1>${courseNames[s]}</h1><span>${video?(s===0?'26 chapters · 266 models + 4 extras':by(s).length+' topics · 2026'):count(s)+' of '+by(s).length+' lessons mastered'}</span></div>${draw(s)}</div>
  <div class="tabline">${link(ui('book')+' Lessons','Subject',s,!video?'chosen':'')}${link(ui('play')+' Videos','Lectures',s,video?'chosen':'')}${s===5?link(ui('pencil')+' Type','Typing lab'):link(ui('pencil')+' Practice','Practice',s)}${!s?mathButton('Models',0,''):''}</div>`
 }
 function languageSelect(s,l){
  return `<div class="language">${langs.map((x,i)=>btn(x,`setMedium(${s},${i})`,l===i?'chosen':'')).join('')}</div>`
 }
-function setMedium(s,k){D.sub[s]=k;save();render()}
+function setMedium(s,k){D.sub[s]=k;D.pickClass??={};delete D.pickClass[s];save();render()}
 function studioSubject(){
  let s=arg,l=D.sub[s]??D.lang,all=by(s),first=all.find(i=>!done(i))??all[0]
  return courseTop(s)+`<div class="headline"><h2>Course outline</h2>${languageSelect(s,l)}</div><div class="studioSplit"><section>`+
@@ -1482,15 +9154,9 @@ function studioSubject(){
  }).join('')+`</section><section><div class="card"><small class="kicker">Next lesson</small><h3>${esc(lessons[first][1])}</h3><p>${esc(lessons[first][2].split('. ')[0])}</p>${link('Open lesson '+ui('go'),'Lesson',first,'primary')}</div>
  ${s===0?`<div class="card"><h3>Maths by model</h3><p>Follow the 120-day chapter order, or choose a specific problem type.</p>${courseNav()} ${paperJump()}</div>`:''}</section></div>`
 }
-function filmFor(i,l){return studioList(lessons[i][0],l).filter(x=>x[0]===i)}
-function jumpFilm(i,l){
- const s=lessons[i][0],v=filmFor(i,l)[0]
- D.sub[s]=l
- if(v){D.nowFilm??={};D.nowFilm[s+'-'+l]=v[2]}
- save();go('Lectures',s)
-}
 function playVideo(el,code,sec){
  if(!/^[a-zA-Z0-9_-]{11}$/.test(code))return
+ if(location.protocol==='file:'){window.open('https://www.youtube.com/watch?v='+code+(sec?'&t='+sec+'s':''),'_blank','noopener');return}
  document.querySelectorAll('.stream').forEach(elem=>{elem.replaceChildren();elem.previousElementSibling.hidden=false})
  let f=document.createElement('iframe')
  f.src='https://www.youtube-nocookie.com/embed/'+code+'?autoplay=1&rel=0&start='+sec
@@ -1505,68 +9171,9 @@ function lessonPlayer(v,s,label,time='',watch=true){
 }
 function toggleWatch(code,b){
  D.classDone??={};D.classDone[code]=!videoDone(code);save()
+ document.querySelectorAll('[data-topic]').forEach(r=>r.querySelector('b').textContent=topicSeen(+r.dataset.topic)?'✓':'▷')
  b.textContent=videoDone(code)?'✓ Watched':'Mark watched'
- document.querySelectorAll('[data-video="'+code+'"]').forEach(v=>v.textContent=videoDone(code)?'✓':'▷')
-}
-function activeFilm(s,l,code){
- D.nowFilm??={};D.nowFilm[s+'-'+l]=code;save();render()
- $('movie')?.scrollIntoView({block:'start'})
-}
-function narrowList(el){
- let n=0
- for(let b of el.closest('.queue').querySelectorAll('.chapterVideo')){b.hidden=!b.textContent.toLowerCase().includes(el.value.toLowerCase().trim());if(!b.hidden)n++}
- $('noneFound').hidden=!!n
-}
-function studioLectures(){
- let s=arg,l=D.sub[s]??D.lang
- if(!s)return studioMath()
- let list=studioList(s,l),j=list.findIndex(x=>x[2]===D.nowFilm?.[s+'-'+l])
- if(j<0)j=Math.max(0,list.findIndex(x=>!videoDone(x[2])))
- let [i,,code,t,author]=list[j],next=list[j+1]
- return courseTop(s,true)+`<div class="headline"><h2>Video classes</h2>${languageSelect(s,l)}</div><div class="cinema">
- <section id="movie">${lessonPlayer([code,t,author],s,'Class '+(j+1)+' of '+list.length+' · '+langs[l])}
- <div class="row">${link('Read lesson','Lesson',i)}${s===5?link('Typing lab','Typing lab'):btn('Practise',`openBank(${i})`)}${next?btn('Next class '+ui('go'),`activeFilm(${s},${l},'${next[2]}')`,'primary'):''}</div>
- <small>Playback needs internet. If a video is restricted here, open it on YouTube. The language follows the listing or channel.</small></section>
- <section class="queue"><div class="qHead"><h3>Class list</h3><input type="search" aria-label="Search classes" placeholder="Search by topic or teacher" oninput="narrowList(this)"></div><div class="qScroll">${list.map(([m,,id,title,teacher],k)=>`<button class="chapterVideo ${j===k?'now':''}" onclick="activeFilm(${s},${l},'${id}')"><small>${String(k+1).padStart(2,'0')}</small><span><strong>${esc(lessons[m][1])}</strong><small>${esc(teacher)} · ${esc(videoLabel(title))}</small></span><b data-video="${id}">${videoDone(id)?'✓':'▷'}</b></button>`).join('')}<p id="noneFound" hidden>No matching classes.</p></div></section></div>`
-}
-function lessonFilms(i,l){
- let clips=filmFor(i,l),s=lessons[i][0],c=s===0&&planSections.find(c=>c.i===i)
- if(c)return `<div class="row">${mathButton('Watch '+esc(c.title)+' classes',-1-c.idx,'primary')}${courseNav()}</div>`
- if(!clips.length)return link('Browse '+esc(courseNames[s])+' videos','Lectures',s,'ghost')
- return `<details><summary>Video lessons · ${langs[l]} (${clips.length})</summary>`+clips.map(([,,id,t,name],k)=>lessonPlayer([id,t,name],s,'Related class '+(k+1))).join('')+'</details>'
-}
-
-
-function chapterUnit(c){
- let seq=courseTracks(c)
- return `<button class="chapterVideo" onclick="go('Maths models',${-1-c.idx})"><span class="unitNo">${String(c.idx+1).padStart(2,'0')}</span><span><strong>${esc(c.title)}</strong><small>${seq.length} ${seq.length===1?'class':'classes'} · ${c.lo<=266?'M'+c.lo+'–'+c.hi:'Extra topic'} · ${c.list.filter(lessonCompleted).length}/${c.list.length} complete</small></span>${ui('go')}</button>`
-}
-function studioMath(){
- let l=courseLang(),c=planSections.find(x=>x.list.some(i=>!lessonCompleted(i)))??planSections[0],seq=courseTracks(c),vid=seq.find(v=>!videoDone(v[0]))||seq[0]
- return courseTop(0,true)+`<div class="headline"><h2>Video classes</h2>${languageSelect(0,l)}</div><div class="cinema"><section>
- ${lessonPlayer(vid,0,'Chapter '+(c.idx+1)+' · '+c.title)}
- <div class="row">${mathButton('Study this chapter '+ui('go'),-1-c.idx,'primary')}${paperJump()}</div>
- <details><summary>Warm-up · Fractions, powers & roots</summary>${starterFilms.slice(3*l,3*l+3).map((v,j)=>lessonPlayer(v,0,'Foundation '+(j+1))).join('')}</details>
- <small>Follow the chapter order in your maths plan. Extra examples may be in another language.</small></section>
- <section class="queue"><div class="qHead"><h3>26 chapters</h3><input type="search" aria-label="Find a model" placeholder="Find a chapter or model number" oninput="mathFind(this.value)"><div id="mathFound"></div></div><div class="qScroll">${planSections.map(chapterUnit).join('')}</div></section></div>`
-}
-function studioChapter(c){
- let list=courseTracks(c),blocks=studyBlocks[c.idx],after=planSections[c.idx+1]
- return `<div class="crumb">${courseNav()} / Chapter ${c.idx+1} of 26</div><div class="headline"><h1>${esc(c.title)}</h1>${languageSelect(0,courseLang())}</div>
- <div class="cinema"><section>${list.map((v,i)=>i===0?lessonPlayer(v,0,'Class 1 of '+list.length+' · '+langs[courseLang()]):`<details><summary>Class ${i+1} · ${esc(v[2])}${videoDone(v[0])?' ✓':''}</summary>${lessonPlayer(v,0,'Class '+(i+1))}</details>`).join('')}
- <small>Watch the classes in order. Choose a model for its worked example and practice questions.</small></section>
- <section class="queue"><div class="qHead"><h3>${c.list.length===1?'Topic':'Models'} in this chapter</h3>${c.lo===c.hi?'':`<select aria-label="Priority" onchange="mathPriority=+this.value;render()">${opt(['All priorities','Priority 1','Priority 2','Priority 3'],mathPriority)}</select>`}</div><div class="qScroll">${blocks.map(([end,name,tip],j)=>{
- let ids=c.list.filter(id=>id>(j?blocks[j-1][0]:0)&&id<=end&&(!mathPriority||priority(id)===mathPriority||c.lo===c.hi))
- return ids.length?`<div class="unitHeading">${j+1} · ${esc(name)}</div>`+ids.map(id=>`<button class="chapterVideo" onclick="go('Maths models',${id})"><span><strong>${esc(mathName(id))}</strong><small>${lessonMarkers[id]?'Video at '+lessonMarkers[id][0][1]:'Video & example'}${priority(id)?' · Priority '+priority(id):''}</small></span><b>${lessonCompleted(id)?'✓':'▷'}</b></button>`).join(''):''
- }).join('')||'<p>No models at this priority. Select All priorities.</p>'}</div></section></div>
- <div class="headline" id="endClass"><h2>Chapter review</h2>${after?mathButton('Next · '+esc(after.title),-1-after.idx):''}</div><div class="grid">${chapterExam(c)+mathActions(-1-c.idx)}</div>`
-}
-function studioModels(){
- return `<div class="headline"><h1>Maths by model</h1>${courseNav()}${paperJump()}</div><div class="card"><input style="width:100%" aria-label="Search maths models" placeholder="Try 52, ratio or chord" oninput="mathFind(this.value)"><div id="mathFound"></div></div><p>Models 1–266 follow the SIMPLICRACK plan by Jyotiprakash Mohanty. The four extra topics are unnumbered. Priority follows the plan.</p><div class="grid modelGrid">${planSections.map(chapterUnit).join('')}</div><br>${mathActions(0)}`
-}
-function studioClips(id){
- let c=models[id].chapter,step=studyBlocks[c.idx].find(b=>id<=b[0]),clips=modelClips(id)
- return `<p>${esc(step[2])}</p>${clips.map(([v,t],j)=>j?`<details><summary>Another explanation · ${esc(v[2])}</summary>${lessonPlayer(v,0,'Related example',t,false)}</details>`:lessonPlayer(v,0,t?'Worked example':'Related lesson',t,false)).join('')}<small>Examples may use another language. For a full class in ${langs[courseLang()]}, open the chapter.</small><br><br>`
+ 
 }
 function shellUI(){
  let label=page==='Subject'?courseNames[arg]:page==='Lectures'||page==='Video library'||page==='Maths models'&&arg===998?'Video classes':page==='Dashboard'?'Dashboard':page
@@ -1586,6 +9193,140 @@ function studioRoute(){
  if(m)go(m[1]==='subject'?'Subject':m[2]?'Lectures':'Video library',+m[2]||0)
 }
 
+
+// First choose a topic, then show one class and optional alternatives.
+const newUpload=c=>recentSources[c][0].startsWith('2026')
+const mediumName=l=>[...langs,'Language unconfirmed'][l]
+const topicTitle=k=>k>=200?planSections[k-200].title:lessons[k][1]
+const courseKeys=s=>s?by(s):[0,1,2,4,...planSections.map(c=>200+c.idx)]
+const topicLesson=k=>k>=200?planSections[k-200].i:k
+const topicOf=i=>i<30?([0,1,2,201,4,214,215,202,206,207,209,203,208,210,212,216,219,219,221,217,225,200,220,219,219,219,222,217,225,205][i]):i
+const allTopics=new Map()
+for(let [k,l,c] of recentIndex){
+ if(!allTopics.has(k))allTopics.set(k,[])
+ allTopics.get(k).push([c,'',l])
+}
+const cleanTitle=c=>recentSources[c][2].replace(/[🔥🚨🎯📌👇🔴💯🤯💻]/gu,'').replace(/\s+/g,' ').trim()
+const who=c=>recentSources[c][1]
+const datePrinter=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const when=c=>datePrinter.format(new Date(recentSources[c][0]+'T12:00:00Z'))
+function prioritise(arr,l){
+ let val=([c,t,k])=>(newUpload(c)?0:30)+(k===l?0:k===3?12:k===2?5:k===1?7:8)+(t?0:1)
+ return [...arr].sort((a,b)=>val(a)-val(b))
+}
+const optionsFor=(k,l)=>prioritise(allTopics.get(k)||[],l)
+const topicSeen=k=>allTopics.get(k)?.some(([c])=>videoDone(c))
+function filmFor(i,l){return optionsFor(topicOf(i),l).filter(x=>newUpload(x[0]))}
+function jumpFilm(i,l){
+ let s=lessons[i][0];D.sub[s]=l
+ if(!s&&topicOf(i)>=200){go('Maths models',199-topicOf(i));return}
+ chooseTopic(s,topicOf(i))
+}
+function chooseTopic(s,k,c){
+ D.currentTopic??={};D.currentTopic[s]=k;D.pickClass??={};D.pickClass[s]=c||'';save()
+ if(page==='Lectures'&&arg===s){render();$('movie')?.scrollIntoView({block:'start'})}
+ else go('Lectures',s)
+}
+function displayPlayer([c,t,l],s,label,canMark=true){
+ return lessonPlayer([c,cleanTitle(c),who(c)+' · '+when(c)],s,label+' · '+mediumName(l),t,canMark)
+}
+function alternateRows(arr,s,k,interactive){
+ if(!arr.length)return ''
+ return arr.map(([c,t,l])=>{
+ let linkText=mediumName(l)+' · '+who(c)+' · '+when(c)+(t?' · '+t:'')
+ return interactive?btn('<strong>'+esc(linkText)+'</strong><small>'+esc(cleanTitle(c))+'</small>',"chooseTopic("+s+","+k+",'"+c+"')",'choiceRow'):'<details class="variant"><summary>'+esc(linkText)+'</summary>'+displayPlayer([c,t,l],s,t?'Chapter section':'Alternative',!t)+'</details>'
+ }).join('')
+}
+function oldRows(arr,s){
+ let a=arr.filter(([c])=>!newUpload(c))
+ return a.length?'<details class="variant"><summary>2025 archive · '+a.length+' optional</summary>'+alternateRows(a,s,0,false)+'</details>':''
+}
+function primaryBlock(arr,s,k,l,label,interactive=false,clip=false){
+ const now=arr.filter(([c])=>newUpload(c))
+ let i=interactive?now.findIndex(v=>v[0]===D.pickClass?.[s]):-1
+ let chosen=now.splice(Math.max(i,0),1)[0]
+ if(!chosen)return '<p>No 2026 listing here. Use the notes and worked example.</p>'+oldRows(arr,s)
+ let alt=now.length?'<details class="variant"><summary>Other 2026 classes · '+now.length+'</summary>'+alternateRows(now,s,k,interactive)+'</details>':''
+ let note=chosen[2]===l?'':'<div class="mediumNote">'+(arr.some(x=>x[2]===l&&newUpload(x[0]))?'Selected alternative':'No matching 2026 class in '+langs[l])+' · '+mediumName(chosen[2])+'</div>'
+ return note+displayPlayer(chosen,s,clip?(chosen[1]?'Jump to section':'Related method'):label,!clip)+alt+oldRows(arr,s)
+}
+function lessonFilms(i,l){
+ let s=lessons[i][0],k=topicOf(i)
+ if(!s&&k>=200){
+ let a=planSections.filter(c=>c.i===i||200+c.idx===k)
+ return '<div class="card"><h3>Related maths classes</h3><div class="row">'+a.map(c=>btn(esc(c.title),"D.sub[0]="+l+";save();go('Maths models',"+(-1-c.idx)+")")).join('')+'</div></div>'
+ }
+ return '<details class="variant"><summary>Watch a class · '+esc(topicTitle(k))+'</summary>'+primaryBlock(optionsFor(k,l),s,k,l,'Lesson')+'</details>'
+}
+function narrowList(el){
+ let n=0,q=el.value.toLowerCase().trim()
+ for(let b of el.closest('.queue').querySelectorAll('.chapterVideo')){
+ b.hidden=!(b.textContent+' '+b.dataset.keys).toLowerCase().includes(q);if(!b.hidden)n++
+ }
+ for(let b of el.closest('.queue').querySelectorAll('.unitHeading'))b.hidden=!!q
+ $('noneFound').hidden=!!n
+}
+function studioLectures(){return classRoom(arg)}
+function studioMath(){return classRoom(0)}
+function classRoom(s){
+ const keys=courseKeys(s),l=D.sub[s]??D.lang
+ let k=keys.includes(D.currentTopic?.[s])?D.currentTopic[s]:keys.find(i=>!topicSeen(i))??keys[0]
+ const j=keys.indexOf(k),i=topicLesson(k),next=keys[j+1],seq=optionsFor(k,l),ch=k>=200?planSections[k-200]:null
+ const preferred=keys.filter(v=>optionsFor(v,l).some(([c,,m])=>m===l&&newUpload(c))).length
+ return courseTop(s,true)+'<div class="headline"><h2>Video classes</h2>'+languageSelect(s,l)+'</div>'+
+ '<div class="yearline"><b>2026</b><span>'+preferred+' of '+keys.length+' topics in '+langs[l]+'. Other languages are labelled.</span></div>'+
+ '<div class="cinema"><section id="movie"><h2 class="watchHeading">'+String(j+1).padStart(2,'0')+' · '+esc(topicTitle(k))+'</h2>'+
+ primaryBlock(seq,s,k,l,'Class '+(j+1)+' of '+keys.length,true)+
+ '<div class="row watchNav">'+(ch?mathButton('Open '+(ch.lo===ch.hi?'worked example':ch.list.length+' models'),-1-ch.idx,'primary'):link('Read lesson','Lesson',i,'primary'))+
+ (s===5?link('Typing lab','Typing lab'):ch?btn('Chapter practice',"go('Maths models',"+(-1-ch.idx)+");$('endClass').scrollIntoView()"):btn('Practise','openBank('+i+')'))+
+ (next!=null?btn('Next topic →','chooseTopic('+s+','+next+')'):'')+'</div>'+
+ '<small>Choose one teacher. Pause before the solution, solve it yourself and try five questions. Use another class only if you get stuck.</small></section>'+
+ '<section class="queue"><div class="qHead"><h3>Study order</h3><input type="search" aria-label="Search classes" placeholder="Topic or teacher" oninput="narrowList(this)">'+
+ (!s?'<input type="search" aria-label="Find a model" placeholder="Model number or name" oninput="mathFind(this.value)"><div id="mathFound"></div>':'')+'</div><div class="qScroll">'+
+ keys.map((v,a)=>{
+ let all=optionsFor(v,l).filter(([c])=>newUpload(c)),[c,,m]=all[0],hits=all.map(([code])=>who(code)+' '+cleanTitle(code)).join(' ')
+ let unit=!s?(a===0?'Number basics':a===4?'Maths chapters':''):unitGroups[s].find((u,b)=>!a||unitGroups[s][b-1]?.[0]===v-1)?.[1]
+ return (unit?'<div class="unitHeading">'+esc(unit)+'</div>':'')+'<button data-topic="'+v+'" data-keys="'+esc(hits)+'" class="chapterVideo '+(v===k?'now':'')+'" onclick="chooseTopic('+s+','+v+')"><small>'+String(a+1).padStart(2,'0')+'</small><span><strong>'+esc(topicTitle(v))+'</strong><small>'+mediumName(m)+' · '+esc(who(c))+'</small></span><b data-video="'+c+'">'+(topicSeen(v)?'✓':'▷')+'</b></button>'
+ }).join('')+'<p id="noneFound" hidden>No matching classes.</p></div></section></div>'+
+ '<p><small>Dates and chapter markers come from YouTube listings. Languages are inferred from the channel or description. Videos need internet. If playback fails, use the YouTube link.</small></p>'
+}
+function sectionOptions(id,l=courseLang()){return prioritise(modelIndex[id]||[],l)}
+function matchType(id){
+ let a=sectionOptions(id),v=a[0]
+ return !v?'Chapter only':v[1]?'Section · '+v[1]+' · '+mediumName(v[2]):'Related method · '+mediumName(v[2])
+}
+function chapterUnit(c){
+ let num=c.list.filter(i=>modelIndex[i]?.some(x=>x[1])).length
+ return '<button class="chapterVideo" onclick="go(\'Maths models\','+(-1-c.idx)+')"><span class="unitNo">'+String(c.idx+1).padStart(2,'0')+'</span><span><strong>'+esc(c.title)+'</strong><small>'+(c.lo<=266?'M'+c.lo+'–'+c.hi:'Extra topic')+' · '+num+' with time links · '+c.list.filter(lessonCompleted).length+'/'+c.list.length+' done</small></span>'+ui('go')+'</button>'
+}
+function studioChapter(c){
+ const l=courseLang(),k=200+c.idx,arr=optionsFor(k,l),blocks=studyBlocks[c.idx],after=planSections[c.idx+1]
+ let modelRows=blocks.map(([end,name,tip],j)=>{
+ let ids=c.list.filter(id=>id>(j?blocks[j-1][0]:0)&&id<=end&&(!mathPriority||priority(id)===mathPriority||c.lo===c.hi))
+ return ids.length?'<div class="unitHeading">'+(j+1)+' · '+esc(name)+'</div>'+ids.map(id=>'<button class="chapterVideo" onclick="go(\'Maths models\','+id+')"><span><strong>'+esc(mathName(id))+'</strong><small>'+esc(matchType(id))+'</small></span><b>'+(lessonCompleted(id)?'✓':'▷')+'</b></button>').join(''):''
+ }).join('')
+ return '<div class="crumb">'+courseNav()+' / Chapter '+(c.idx+1)+' of 26</div><div class="headline"><h1>'+esc(c.title)+'</h1>'+languageSelect(0,l)+'</div><div class="cinema"><section>'+
+ primaryBlock(arr,0,k,l,'Chapter class')+'<p>Start with the chapter. Use the model list to jump to a method, then solve a fresh question.</p>'+mathButton('Start · '+esc(mathName(c.list.find(i=>!lessonCompleted(i))||c.lo)),c.list.find(i=>!lessonCompleted(i))||c.lo,'primary')+
+ '</section><section class="queue"><div class="qHead"><h3>Question types</h3><select aria-label="Priority" onchange="mathPriority=+this.value;render()">'+opt(['All priorities','Priority 1','Priority 2','Priority 3'],mathPriority)+'</select></div><div class="qScroll">'+(modelRows||'<p>No matches. Choose All priorities.</p>')+'</div></section></div><div class="headline" id="endClass"><h2>Chapter review</h2>'+(after?mathButton('Next · '+esc(after.title),-1-after.idx):'')+'</div><div class="grid">'+chapterExam(c)+mathActions(-1-c.idx)+'</div>'
+}
+function studioModels(){
+ return `<div class="headline"><h1>Maths by model</h1>${courseNav()}${paperJump()}</div><div class="card"><input style="width:100%" aria-label="Search maths models" placeholder="Try 52, ratio or chord" oninput="mathFind(this.value)"><div id="mathFound"></div></div><p>Models 1–266 follow the SIMPLICRACK plan by Jyotiprakash Mohanty. The four extra topics are unnumbered. Priority follows the plan. A time link opens a related section. Models 32, 82 and 99 have chapter videos and a guided example only.</p><div class="grid modelGrid">${planSections.map(chapterUnit).join('')}</div><br>${mathActions(0)}`
+}
+const shortLessons={
+32:['Find the largest score','Four scores average 18. Each is at least 12. How high can one score be?','The total is 4 × 18 = 72. Save as many points as possible for one person by giving the other three exactly 12 each.','The fourth score is 72 − 36 = 36. Check that 12 + 12 + 12 + 36 = 72.'],
+82:['Cancel a gain with a loss','Buy a bag for ₹80 and sell it for ₹100. A second bag costs ₹100. What should you sell it for to break even overall?','The first sale earned ₹20. Allow exactly ₹20 loss on the second, so ₹100 − ₹20 = ₹80.','Together you paid ₹180 and collected ₹180. A 25% gain and a 20% loss cancelled because the costs were different.'],
+99:['Remove the donation first','Two partners earn ₹2,000. They give 10% to charity and divide the rest in the ratio 3 to 2. What does the second partner receive?','The donation is ₹200. Divide the ₹1,800 left over into 5 equal parts of ₹360.','The second partner gets 2 × ₹360 = ₹720. Check that ₹1,080 + ₹720 + ₹200 = ₹2,000.']
+}
+function walkThrough(id){
+ let extra=shortLessons[id],q=mathItem(id,0),a=extra||['Solve one example',q.q,models[id].note,q.e+' Answer · '+q.a]
+ return '<section class="micro"><small class="kicker">Guided example · Stepwise</small><h3>'+esc(a[0])+'</h3><p>'+esc(a[1])+'</p><details><summary>1 · Choose a method</summary><p>'+esc(a[2])+'</p><details><summary>2 · Check the calculation</summary><p>'+esc(a[3])+'</p>'+btn('Try five questions',"mathLaunch("+id+",'quick')",'primary')+'</details></details></section>'
+}
+function studioClips(id){
+ let c=models[id].chapter,l=courseLang(),clips=sectionOptions(id,l),k=c.idx+200
+ return '<div class="headline"><h3>Watch & solve</h3>'+languageSelect(0,l)+'</div>'+
+ (clips.length?primaryBlock(clips,0,k,l,'Related method',false,true)+'<small>Use this for the method. The video may use different numbers or a related question.</small>':'<div class="mediumNote">Chapter only · No dedicated 2026 clip confirmed for this model.</div>')+
+ walkThrough(id)+'<details class="variant"><summary>Full chapter · '+esc(c.title)+'</summary>'+primaryBlock(optionsFor(k,l),0,k,l,'Chapter class')+'</details>'
+}
 
 let active=Date.now();for(let ev of ['keydown','pointerdown','scroll'])addEventListener(ev,()=>active=Date.now())
 setInterval(()=>{if(!document.hidden&&Date.now()-active<120000&&['Test','Lesson','Revision','Library','Typing lab','Maths models','Lectures','Subject'].includes(page)){D.time[day()]=(D.time[day()]||0)+5;save()}},5000)

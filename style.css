@@ -34,3 +34,27 @@ svg.drawing{height:95%;width:auto;max-width:88%;display:block}
 @media(max-width:740px){.subGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.studioSplit,.cinema{grid-template-columns:1fr}.cinema{gap:10px}.desk{width:44%}.banner>div{width:63%}.intro{gap:12px}.qScroll{max-height:410px}.language button{padding:7px 11px}.subHero{height:123px;padding:12px 19px}.subHero h1{font-size:1.45rem}.subHero .drawing{max-width:34%}.tabline{gap:12px}.headline{margin-top:20px}}
 @media(max-width:620px){header .search{min-width:0}.search:before,.search span,.date{display:none}.subFoot{padding:6px 10px;gap:3px}.subFoot button{font-size:.75rem;gap:4px}.tileTitle{padding:12px 11px 3px}.openTile>small{padding:0 11px;font-size:.76rem}.subTile{border-radius:14px}.subArt{height:97px}.subArt>span{display:none}.subGrid{gap:10px}.banner{padding:20px;min-height:158px}.banner .kicker{letter-spacing:.6px;font-size:.61rem}.banner h2{margin-bottom:15px}.desk{right:-5%;width:50%}.progressBox{padding:8px 12px;gap:10px}.progressBox>div+div{display:block;position:relative}.progressBox strong{font-size:.9rem}.progressBox button{position:absolute;right:0;top:5px;font-size:.74rem}.progressBox small{font-size:.75rem}.paperBtn{padding:9px 12px;font-size:.8rem}.headline .ghost{font-size:.77rem}.headline{margin-bottom:12px}.headline h2{font-size:1.12rem}.tabline button{font-size:.8rem;padding:10px 3px}.tabline button svg{display:none}.lessonRow{padding:11px 12px}.lessonRow .ghost:first-child{gap:4px}.unit summary{padding:14px;gap:9px}.filmText{padding:14px}.language{max-width:100%}.language button{padding:7px 11px}.filmText h3{font-size:1rem}.chapterVideo{padding:13px}.subHero span:last-child{font-size:.82rem}}
 @media(max-width:375px){.subFoot svg,.progressBox button svg{display:none}.tileTitle{font-size:.91rem}.banner>div{width:70%}.subGrid{gap:7px}.language button{padding:6px 8px}}
+
+/* Video study order */
+[hidden],.chapterVideo[hidden],.cover[hidden]{display:none!important}
+.yearline,.mediumNote{display:flex;gap:10px;align-items:center;margin:0 0 16px;font-size:.86rem;color:var(--mut)}
+.yearline b{color:var(--green);background:var(--soft);font-size:.8rem;padding:3px 10px;border-radius:7px}
+.mediumNote{border-left:3px solid var(--green);padding:8px 12px;background:var(--soft);color:var(--ink);margin-bottom:12px}
+.watchHeading{margin:0 0 13px;font-size:1.23rem}
+#movie,#endClass{scroll-margin-top:85px}
+.watchNav{margin:15px 0}
+.choiceRow,.variant{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+.choiceRow{width:100%;text-align:left;display:block;padding:11px 14px}
+.choiceRow small{display:block;margin-top:5px;font-weight:400}
+.variant{padding:12px 14px}
+.variant summary,.micro summary{font-size:.9rem;line-height:1.6}
+.variant .film{margin:12px 0 3px}
+.micro{padding:20px 23px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:14px;margin:20px 0}
+.micro h3{margin:6px 0}.micro details{background:var(--soft);border:0;padding:12px 14px;border-radius:8px}.micro details details{background:var(--paper)}
+.micro p{white-space:pre-line}
+.qHead input+input{margin-top:9px}
+.qHead input{width:100%}
+.qScroll .chapterVideo small{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.filmTools a{background:var(--soft);color:var(--green);border-radius:8px;padding:8px 14px}
+.filmText .kicker{line-height:1.6;letter-spacing:.06em}
+@media(max-width:680px){.variant{padding:10px}.headline:has(.language){flex-wrap:wrap}.cinema{display:grid;grid-template-columns:minmax(0,1fr)}.watchNav button{font-size:.8rem}.headline h1{overflow-wrap:anywhere}.micro{padding:15px}.filmTools{flex-wrap:wrap}}
