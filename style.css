@@ -58,3 +58,132 @@ svg.drawing{height:95%;width:auto;max-width:88%;display:block}
 .filmTools a{background:var(--soft);color:var(--green);border-radius:8px;padding:8px 14px}
 .filmText .kicker{line-height:1.6;letter-spacing:.06em}
 @media(max-width:680px){.variant{padding:10px}.headline:has(.language){flex-wrap:wrap}.cinema{display:grid;grid-template-columns:minmax(0,1fr)}.watchNav button{font-size:.8rem}.headline h1{overflow-wrap:anywhere}.micro{padding:15px}.filmTools{flex-wrap:wrap}}
+
+/* Guided courses */
+body{--bg:#f6f7fb;--mut:#5c6580;--ink:#19213c;--line:#dfe3ef;--green:#5042c5;--soft:#f0efff}
+main{max-width:1180px;margin:auto;padding:30px 4.4% 75px}
+.navEnd{border-top:1px solid var(--line);padding-top:12px;margin-top:22px}
+nav button{padding:9px 13px}nav small{letter-spacing:.12em}
+#where{font-size:.91rem;color:var(--mut)}header .search{min-height:38px}
+.leadLine,.resumeBand,.bandLabel,.unitLabel,.courseTitle,.pathCrumb,.pathRow,.pathUnit summary,.steps,.lessonControls,.langBar,.byLine,.pathFooter,.afterTest,.selectionRow,.selectChapter,.strip,.filmTools{display:flex;align-items:center;gap:12px}
+.leadLine,.resumeBand,.unitLabel,.pathFooter,.lessonControls,.langBar,.byLine,.selectionRow,.filmTools{justify-content:space-between}
+.leadLine h1,.bandLabel h2,.unitLabel h2,.courseTitle h1,.lessonTitle h1,.resumeBand h2{margin:0;line-height:1.24;letter-spacing:-.025em}
+.leadLine{margin-bottom:20px}
+button.cream,button.primary,.leadLine .ghost,button.playLesson,.steps button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button.cream svg,button.primary svg,.leadLine svg,.cardArrow svg,.pathRow svg,.selectionRow svg,.selectChapter svg,.playLesson svg{width:18px;height:18px;flex:none;vertical-align:middle}
+.resumeBand{position:relative;isolation:isolate;overflow:hidden;padding:25px 30px;background:linear-gradient(113deg,#22264e,#393485 75%,#5248b6);border-radius:18px;color:white}
+.resumeBand:after{content:"";position:absolute;width:410px;height:410px;right:-60px;top:-92px;z-index:-1;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 16px,#ffffff16 17px 18px)}
+.overline{display:block;font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+.resumeBand .overline{color:#cecaff}
+.resumeBand h2{color:#fff;font-size:clamp(1.45rem,2vw,1.85rem);margin:7px 0 4px}
+.resumeBand div>span:last-child{font-size:.88rem;color:#e1e6ff}
+button.cream{background:white;border:0;color:#34306e;flex:none;padding:12px 20px}
+button.cream:hover{background:#efeefe}
+.bandLabel{margin:25px 0 12px;gap:14px;flex-wrap:wrap}
+.bandLabel h2,.unitLabel h2{font-size:1.18rem}
+.bandLabel>span{color:var(--mut);font-size:.81rem;padding-left:14px;border-left:1px solid var(--line)}
+.courseTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.pathCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 15px;background:var(--paper);padding:18px 20px 12px;border-radius:15px;text-align:left;box-shadow:0 2px 4px #17224703}
+.pathCard:hover{background:var(--paper);border-color:var(--green);box-shadow:0 3px 16px #2115640c}
+.courseIcon{width:48px;height:48px;border-radius:14px;display:inline-grid;place-items:center;flex:none}
+.courseIcon svg{width:25px;height:25px}
+.pathText strong{font-size:1.05rem;letter-spacing:-.015em}
+.pathText small,.selectionRow small{display:block;font-weight:400;margin-top:3px}
+.cardArrow{color:var(--mut)}
+.strip{grid-column:1/-1;gap:11px}
+.strip .bar,.subMeter .bar{margin:0;height:5px;flex:1;background:var(--line)}
+.strip small{font-size:.75rem;font-weight:500;font-variant-numeric:tabular-nums}
+.strip .bar i,.subMeter .bar i{background:var(--green)}
+.special,.pathUnit,.nextBox,.readingPane,.optionsFold{border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.special{margin-top:18px;padding:15px 20px}
+.special summary small{font-weight:400;margin-left:12px}
+.special[open] .courseTiles{margin:12px 0 4px}
+.pathCrumb{color:var(--mut);font-size:.89rem;margin:0 0 18px;flex-wrap:wrap;gap:5px 10px}
+.pathCrumb .ghost{font-size:inherit}
+.courseTitle{margin-bottom:30px;gap:16px}
+.courseTitle .overline,.lessonTitle .overline{margin-bottom:6px}
+.courseTitle .courseIcon{width:58px;height:58px}
+.sheetLayout,.learningGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,30%);gap:26px;align-items:start}
+.unitLabel{margin:0 0 14px}
+.pathUnit{overflow:hidden;margin:0 0 10px}
+.pathUnit summary{padding:15px 18px;list-style:none;line-height:1.4}
+.pathUnit summary::-webkit-details-marker{display:none}
+.pathUnit summary:after{content:'';width:7px;height:7px;border:solid var(--mut);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:-4px 3px 0 4px;flex:none}
+.pathUnit[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.pathUnit summary small,.pathRow svg,.selectChapter small{margin-left:auto;color:var(--mut);font-weight:500}
+.unitDigit,.pathNumber,.steps span{display:inline-grid;place-items:center;flex:none;font-weight:650;font-size:.78rem;color:var(--mut);border-radius:8px;width:30px;height:30px;background:var(--bg);font-variant-numeric:tabular-nums}
+.pathUnit[open] .unitDigit,.pathRow.current,.selectionRow.chosen{color:var(--green);background:var(--soft)}
+.pathRow{width:100%;text-align:left;min-height:48px;border:0;border-radius:0;border-top:1px solid var(--line);padding:10px 20px;font-weight:500}
+.pathNumber{background:transparent;border-radius:100%;font-size:.8rem}
+.pathRow.current{font-weight:650}
+.pathRow.current .pathNumber{background:#5744d1;color:white}
+.pathRow .pathNumber.done{background:#d6f2e9;color:#006453}
+.pathRow small{color:var(--green);font-size:.72rem;margin-left:auto}
+.pathRow small+svg{margin-left:0}
+.nextBox{padding:22px;position:sticky;top:88px}
+.nextBox h3{font-size:1.25rem;margin:10px 0 18px;line-height:1.35}
+.nextBox button{width:100%}
+.subMeter{margin:20px 0 9px}
+.subMeter .bar{margin-bottom:6px}
+.readingPane,.outlinePane,.sheetLayout>section{min-width:0}
+.lessonTitle{padding:26px 28px 20px}
+.lessonTitle h1{font-size:clamp(1.45rem,2.2vw,1.9rem)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);gap:0;padding:0 16px}
+.steps button{border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--mut);padding:12px 0}
+.steps .selected{border-color:var(--green);color:var(--green)}
+.steps span{border-radius:50%;height:23px;width:23px;font-size:.76rem}
+.steps .selected span,.playLesson{background:#5947dd;color:white}
+.stepBody{padding:22px 28px;overflow-wrap:anywhere}
+.lessonControls select{font-size:.86rem;padding:6px 10px}
+.lessonCopy p,.exampleBox p,.modelDesk p{color:var(--ink);white-space:pre-line;line-height:1.75;margin:9px 0 18px}
+.lessonCopy h2,.lessonCopy h3,.classPlayerBox h3,.checkBox h2,.attachedModels h3{margin:16px 0 7px;font-size:1.15rem}
+.exampleBox,.noticeLine,.translated,.trap{padding:15px 18px;border-radius:10px;background:var(--bg)}
+.exampleBox{background:var(--soft);margin:20px 0}
+.exampleBox p{margin:6px 0 0}
+.lessonCopy .trap{font-size:.91rem;border-left:3px solid #e6ad3e;margin:18px 0}
+.optionsFold{padding:14px 16px;font-size:.94rem;border-radius:10px}
+.optionsFold[open]>summary{margin-bottom:14px}
+.pathFooter{border-top:1px solid var(--line);padding:16px 26px}
+.outlinePane .pathUnit summary{gap:8px;padding:13px 12px;font-size:.86rem}
+.outlinePane .pathUnit summary small{font-size:.74rem}
+.outlinePane .pathRow{padding:8px 11px;gap:8px;font-size:.84rem;min-height:44px}
+.outlinePane .pathRow svg{display:none}
+.outlinePane .unitDigit,.outlinePane .pathNumber{width:25px;height:25px;font-size:.72rem}
+.langBar,.filmTools,.afterTest{flex-wrap:wrap}
+.langBar,.byLine{font-size:.87rem}
+.classPlayerBox,.checkBox{padding:21px;background:var(--bg);border-radius:12px;margin:15px 0}
+.byLine{color:var(--mut);font-size:.79rem}
+.classPlayerBox p{font-size:.94rem;margin:7px 0 18px}
+.playLesson{width:100%;border:0;padding:13px}
+.playLesson[hidden]{display:none}
+.classPlayerBox .filmTools{margin-top:15px}
+.selectionRow,.selectChapter{width:100%;border-radius:10px;padding:13px 16px;margin:6px 0;text-align:left;overflow-wrap:anywhere}
+.selectChapter small{flex:none}
+.selectionRow svg{margin-left:auto}
+.afterTest{margin-top:16px}
+.modelDesk{margin:auto;max-width:820px}
+.newSearch{width:100%;margin:10px 0 18px}
+#endClass{scroll-margin-top:100px}
+@media(max-width:1080px){.sheetLayout,.learningGrid{gap:16px}.stepBody{padding:18px}.courseTiles{gap:10px}.pathCard{padding:15px;gap:10px}.courseIcon{width:42px;height:42px}.nextBox{padding:16px}}
+@media(max-width:900px){main{padding:20px 4% 65px}.sheetLayout,.learningGrid{grid-template-columns:minmax(0,1fr)}.nextBox{position:static;grid-row:1}.outlinePane{margin-top:10px}.courseTitle{margin-bottom:20px}.nextBox h3{margin:5px 0 10px}.nextBox .subMeter{margin:14px 0 5px}.nextBox .text{width:auto}.lectureTitle{padding:18px}.pathCrumb{margin-bottom:12px}aside{width:min(270px,86vw)}}
+@media(max-width:670px){
+ .courseTiles{grid-template-columns:minmax(0,1fr);gap:9px}
+ .resumeBand{flex-direction:column;align-items:flex-start;gap:15px;padding:20px}.resumeBand:after{right:-250px}
+ .resumeBand div>span:last-child{font-size:.82rem}.resumeBand h2{font-size:1.35rem}
+ .leadLine{margin-bottom:14px}.leadLine h1,.courseTitle h1{font-size:1.45rem}
+ .bandLabel{margin:21px 0 10px;gap:10px}.bandLabel h2,.unitLabel h2{font-size:1.07rem}.bandLabel>span{font-size:.76rem;padding-left:10px}
+ .pathCard{padding:13px 15px 9px;gap:7px 13px;border-radius:13px}.pathText strong{font-size:1rem}
+ .pathText small{margin:0;font-size:.78rem}.special{padding:13px}.special summary small{display:block;margin:4px 0 0 18px}
+ .courseTitle{gap:10px}.courseTitle .courseIcon{height:44px;width:44px}
+ .lessonTitle{padding:19px 16px 12px}.stepBody{padding:14px}.steps{padding:0 6px}.steps button{gap:5px;font-size:.84rem}
+ .steps span{width:20px;height:20px;font-size:.7rem}.pathFooter{padding:12px 15px}
+ .pathFooter .primary,.checkBox .primary{font-size:.85rem;padding:10px 13px}
+ .pathUnit summary{gap:9px;font-size:.92rem;padding:14px}.pathRow{padding:9px 13px;gap:9px}
+ .pathCrumb{font-size:.8rem;gap:4px 8px}.pathCrumb button{max-width:60%;text-align:left}
+ .checkBox,.classPlayerBox,.optionsFold{padding:13px}.selectionRow,.selectChapter{padding:10px 11px}.language{flex-wrap:wrap}
+ .language button{padding:7px 10px}.langBar{gap:6px}
+ .filmTools .ghost,.lessonControls .ghost{min-height:40px}.lessonCopy p{font-size:.96rem}
+ .modelDesk .pathFooter{flex-wrap:wrap}.modelDesk{overflow-wrap:anywhere}
+}
+@media(max-width:380px){.steps span{display:none}.courseIcon{width:37px;height:37px}.pathCard{gap:7px}.pathText strong{font-size:.94rem}#where{font-size:.8rem}header{padding:0 8px}.leadLine .ghost svg{display:none}}
+

@@ -1,22 +1,87 @@
+// Preserve every saved lesson ID while giving lessons, videos, tests and the planner one sequence.
+const paths=[
+ [
+ ['Numbers & operations',[0,1,2,3,4,5,6]],
+ ['Ratio, percentage & averages',[7,8,11,29]],
+ ['Commercial maths',[9,10,12]],
+ ['Work, speed & distance',[13,14]],
+ ['Algebra & graphs',[15,21,22]],
+ ['Geometry',[16,23,17,24,25]],
+ ['Mensuration',[18,26]],
+ ['Trigonometry',[19,27]],
+ ['Data interpretation & probability',[28,20]]
+ ],
+ [
+ ['Reading & word basics',[30,31,32,55]],
+ ['Sentence structure & parts of speech',[33,34,35,36,37,39,38,43,44]],
+ ['Tenses & agreement',[40,41,42,46,45]],
+ ['Voice & reported speech',[47,48]],
+ ['Vocabulary for the exam',[51,52,53,54]],
+ ['Error spotting & correction',[49,50]],
+ ['Passages & sentence order',[56,57,58]]
+ ],
+ [
+ ['Classification, analogy & series',[59,61,60]],
+ ['Letters, codes & words',[62,72]],
+ ['Directions, rank & relationships',[63,64,65]],
+ ['Logical reasoning & puzzles',[66,70,71]],
+ ['Non-verbal reasoning',[67,68,69]]
+ ],
+ [
+ ['Indian & world history',[73,74,75,76,77,78]],
+ ['Geography & maps',[79,82,83,80,81]],
+ ['Constitution & government',[84,85,86,87]],
+ ['Economy & public schemes',[88,97]],
+ ['Physics & chemistry',[89,90,91]],
+ ['Biology & environment',[92,93]],
+ ['Culture, sports & general knowledge',[94,95,96,98]]
+ ],
+ [
+ ['Computer fundamentals',[99,100,101]],
+ ['Windows, files & shortcuts',[103,102,104]],
+ ['Word, Excel & PowerPoint',[105,106,107]],
+ ['Internet, networks & security',[110,108,109,111]]
+ ],
+ [['Keyboard technique',[112]],['Speed & proofreading',[113]]],
+ [
+ ['Descriptive statistics',[114,115,116,117]],
+ ['Correlation & regression',[118]],
+ ['Probability & distributions',[119,125,120,126]],
+ ['Sampling & inference',[121,122,123]],
+ ['Time series & index numbers',[124,127]]
+ ],
+ [
+ ['Accounting foundations',[128,129,130,131,132]],
+ ['Adjustments & valuation',[135,136,137]],
+ ['Financial statements',[133,134]],
+ ['Special accounts',[138,139,140]],
+ ['Microeconomics',[142,143,144,145,146,147]],
+ ['Indian economy',[148,149,150,151,152]],
+ ['Public finance, banking & governance',[141,153,154,155]]
+ ]
+]
+const courseOrder=paths.map(units=>units.flatMap(u=>u[1]))
+const paperOrder=[2,3,0,1,4,5,6,7]
+
 const subjects=['Mathematics','English','Reasoning','General awareness','Computer knowledge','Typing & DEST','Statistics','Finance & economics'],langs=['English','తెలుగు','हिन्दी'],languages=['English','Telugu','Hindi'],colors=['dceee7','ebe5fc','ffedd2','dceefa','fae1e3','e6ecfc','eaeae2','f9ecd8'],icons=['M5 3h14v18H5z M8 7h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1','M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5Q17 2 12 6v14','M12 2l5 5-5 5-5-5zM6 12l5 5-5 5-5-5zM18 12l5 5-5 5-5-5z','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0h20M12 2q-9 10 0 20 9-10 0-20','M2 4h20v13H2zM12 17v4m-5 0h10','M2 6h20v12H2zM6 10h1m3 0h1m3 0h1m3 0h.1M8 14h8','M4 20v-6m7 6V8m7 12V3','M2 8l10-6 10 6zM5 10v8m7-8v8m7-8v8M2 21h20']
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+p+'"/></svg>'
 const menuList=[['Dashboard','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],['Roadmap',icons[1]],['Study plan','M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h3'],['Practice','M4 20l1-5L17 3l4 4L9 19zM14 6l4 4'],['Mock exams',icons[0]],['Typing lab',icons[5]],['Revision','M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2'],['Progress',icons[6]],['Library','M4 4v16m5-16v16m4-15 5 14'],['Lectures','M3 4h18v16H3zM10 9l5 3-5 3z'],['Exam guide',icons[3]],['Settings','M2 7h5m4 0h11M2 17h11m4 0h5M7 5h4v4H7zM13 15h4v4h-4z']]
 const art=`<svg viewBox="0 0 550 260" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gl"><stop stop-color="#104c43"/><stop offset="1" stop-color="#104c43" stop-opacity="0"/></linearGradient><linearGradient id="sky" x2=".9" y2=".45"><stop stop-color="#104c43"/><stop offset="1" stop-color="#489881"/></linearGradient></defs><rect width="550" height="260" fill="url(#sky)"/><circle cx="406" cy="107" r="81" fill="#fbe19a" opacity=".11"/><circle cx="406" cy="107" r="61" fill="#ffdf96"/><path d="M60 185L217 85 282 128 334 76 399 138 514 67 570 100V270H0" fill="#75b199"/><path d="M20 172Q160 70 310 170L465 101 550 126V270H0" fill="#3a927d"/><path d="M0 125Q140 123 323 204Q475 137 550 155V270H0" fill="#1e7061"/><path d="M90 270Q230 193 320 172T470 100L560 127V270" fill="#144f47"/><path d="M460 105Q358 152 380 165C456 187 462 195 377 212Q293 232 343 270H240Q209 221 362 203C532 184 239 181 460 105" fill="#e9ca84"/><path stroke="#f8e9bf" stroke-width="3" d="M459 105V39"/><path d="M460 39q20 9 43 2l-8 12 8 12q-23 7-43-2" fill="#ffab60"/><path stroke="#113f39" stroke-width="2.5" fill="none" d="M280 58q8-2 13 5 2-9 12-10m-49 23q6-1 10 4 2-6 9-7m46-36q6-1 10 4 2-6 9-7"/>${[150,196,230,480,517,548].map((x,i)=>'<path transform="translate('+x+' '+(i<3?250:280)+') scale('+(i%3+2)/3+')" fill="#093e38" d="M0 0h5v-20h24L13-50h11L10-76h8L2-119-15-76h8l-15 26h12l-17 30H0z"/>').join('')}<rect width="260" height="270" fill="url(#gl)"/></svg>`
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,link=(t,p,a=0,c='text')=>btn(t,`go('${p}',${a})`,c),opt=(arr,v)=>arr.map((x,i)=>`<option value="${i}" ${i==v?'selected':''}>${esc(x)}</option>`).join(''),bar=(n,d)=>`<span class="bar"><i style="width:${100*n/(d||1)}%"></i></span>`,cards=a=>a.join('')||'<p>Nothing here yet.</p>',day=(t=Date.now())=>new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,10),DAY=86400000
-const lessons=[...core,...words].sort((a,b)=>a[0]-b[0]),ids=lessons.map((_,i)=>i),by=s=>ids.filter(i=>lessons[i][0]==s),bank=lessons.flatMap((l,i)=>l[7].map(([q,a,b,c,d,e],k)=>({i,k,q,a,opts:[a,b,c,d],e,s:l[0]})))
+const lessons=[...core,...words].sort((a,b)=>a[0]-b[0]),ids=lessons.map((_,i)=>i),by=s=>courseOrder[s]||[],bank=lessons.flatMap((l,i)=>l[7].map(([q,a,b,c,d,e],k)=>({i,k,q,a,opts:[a,b,c,d],e,s:l[0]})))
 let D={version:1,last:0,goal:80,hours:1,lang:0,sub:{},local:{},notes:{},marks:{},scores:{},due:{},log:[],tests:[],typing:[],time:{},reviews:[],rest:[],pref:[0,1,2,3,4,5],size:16},db,page='Dashboard',arg=0,timer,exam,typing,filter=null,cardIndex=0
 function save(){try{localStorage.setItem('stepwise1',JSON.stringify(D))}catch{}if(db)db.transaction('state','readwrite').objectStore('state').put(D,'me')}
 function init(){try{D=JSON.parse(localStorage.getItem('stepwise1'))||D}catch{}render();try{let r=indexedDB.open('stepwise',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>{db=r.result;let g=db.transaction('state').objectStore('state').get('me');g.onsuccess=()=>{if(g.result&&!localStorage.getItem('stepwise1')){D=g.result;render()}}}}catch{}}
 function setting(k,v){D[k]=v;save();if(k=='dark'){document.body.className=v?'dark':'';return}render()}
 const done=i=>D.scores[i]>=D.goal,lang=i=>D.local[i]??D.sub[lessons[i][0]]??D.lang,due=()=>ids.filter(i=>D.due[i]?.at<=Date.now()).sort((a,b)=>D.due[a].at-D.due[b].at),count=s=>by(s).filter(done).length
-function go(p,a=0){if(page=='Test'&&p!='Test'&&!confirm('Leave this test? Unsubmitted answers will be lost.'))return;clearInterval(timer);typing=null;
-if(location.protocol.startsWith('http')&&(p==='Maths models'||/^#(videos|subject|maths)/.test(location.hash))&&p!=='Test'&&p!=='Results')history.replaceState(null,'',location.pathname+location.search+(p==='Maths models'?'#maths'+(a?'/'+a:''):''))
-page=p;arg=a;if(p==='Maths models'){mathExample=0;mathPriority=0}side.classList.remove('show');if(p=='Practice'&&a!==-1)P=selection(a);if(p=='Lesson'){D.last=a;save()}if(p=='Lectures')filter=null;render();scrollTo(0,0)}
+function go(p,a=0,fromURL=false){if(page=='Test'&&p!='Test'&&!confirm('Leave this test? Unsubmitted answers will be lost.'))return;clearInterval(timer);typing=null;
+if(p==='Roadmap')p='Dashboard';if(!fromURL)pushPath(p,a);
+page=p;arg=a;if(p==='Maths models'){mathExample=0;mathPriority=0}side.classList.remove('show');if(p=='Practice'&&a!==-1)P=selection(a);if(pageName.includes(p)){D.last=a;D.courseLast??={};D.courseLast[lessons[a][0]]=a;D.resumeMode??={};D.resumeMode[a]=pageName.indexOf(p);save()}if(p=='Lectures')filter=null;render();scrollTo(0,0)}
 function render(){
 document.body.className=D.dark?'dark':'';document.documentElement.style.fontSize=D.size+'px'
 where.textContent=page=='Dashboard'?'My dashboard':page
 side.innerHTML=`<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#116457"/><path d="M7 26V20H14V14H21V8H29V26" fill="#b8ebcf"/><circle cx="10" cy="10" r="3" fill="#ffcf65"/></svg>Stepwise</div><nav>${menuList.map(([t,p],i)=>([0,4,9].includes(i)?'<small>'+({0:'Study',4:'Training',9:'Resources'}[i])+'</small>':'')+link(svg(p)+t,t,0,page==t?'on':'')).join('')}</nav>`
-main.innerHTML=({'Maths models':mathScreen,'Video library':libraryHome,'Dashboard':studioHome,'Roadmap':road,'Subject':studioSubject,'Lesson':lesson,'Study plan':planner,'Classic':classicPractice,'Practice':practice,'Mock exams':mocks,'Test':test,'Typing lab':lab,'Revision':revision,'Progress':progress,'Library':library,'Lectures':studioLectures,'Exam guide':()=>'<div class="card read">'+examHTML+'</div>','Settings':settings,'Search':search,'Results':results})[page]();shellUI()
+main.innerHTML=({'Maths models':mathScreen,'Video library':()=>subjectHub(true),'Dashboard':subjectHub,'Roadmap':subjectHub,'Subject':()=>syllabus(arg),'Lesson':()=>classView(arg,0),'Watch':()=>classView(arg,1),'Drill':()=>classView(arg,2),'Study plan':planner,'Classic':classicPractice,'Practice':practice,'Mock exams':mocks,'Test':test,'Typing lab':lab,'Revision':revision,'Progress':progress,'Library':library,'Lectures':()=>syllabus(arg,1),'Exam guide':()=>'<div class="card read">'+examHTML+'</div>','Settings':settings,'Search':classSearch,'Results':results})[page]();simpleShell()
 }
 function tile(s){return subjectTile(s)} function legacyTile(s){return `<button class="tile" onclick="go('Subject',${s})"><span class="badge" style="background:#${colors[s]};color:#294d49">${svg(icons[s])}</span><span><b>${subjects[s]}</b><small>${count(s)} of ${by(s).length} mastered</small>${bar(count(s),by(s).length)}</span>›</button>`}
 function home(){let i=!D.pref.includes(lessons[D.last][0])&&nexts().length?nexts()[0]:done(D.last)?by(lessons[D.last][0]).find(j=>!done(j))??nexts()[0]??D.last:D.last,l=lessons[i]
@@ -54,7 +119,7 @@ function fillTopics(){$('pt').innerHTML=opt(['All topics',...by($('ps').value).m
 function key(x){return x.i+'-'+x.k}
 function custom(){let s=+$('ps').value,i=by(s)[$('pt').selectedIndex-1],k=$('pq').selectedIndex,q=shuffle(bank.filter(x=>(s==8?x.s<5:x.s==s)&&(i==null||x.i==i)&&[true,!x.k,!!x.k,D.log.some(r=>r.key==key(x)&&!r.ok),D.marks[key(x)]][k])).slice(0,10);if(!q.length){$('msg').textContent='No matching questions. Change the filters.';return}start('Practice',[{q,min:$('timed').checked?q.length:0}],1,0,null,$('numeric').checked)}
 const patterns=[[[2,25,15],[3,25,15],[0,25,15],[1,25,15]],[[0,30,30],[2,30,30],[1,45,40],[3,25,20],[4,20,15]],[[6,100,120]],[[7,100,120]]],names=['Tier I','Tier II · Paper I','Tier II · Statistics','Tier II · Finance and economics']
-function mocks(){return paperJump()+mathButton('Maths model & chapter mocks →',0,'primary')+`<h1>Mock exams</h1><p>2026 section timers · Original training questions. Difficulty and topic mix differ from SSC. Finishing a section locks it. Keep this tab open.</p>`+patterns.map((a,k)=>`<div class="card"><h2>${names[k]}</h2><p>+${k==1?'3 / −1':'2 / −0.5'} · ${k==1?'Computer scored separately. Complete DEST in the typing lab.':''}</p>${a.map(([s,n,m],j)=>'<div class="row">'+subjects[s]+' · '+n+' Q · '+m+' min<span class="right"></span>'+btn('Section only','mock('+k+','+j+')')+'</div>').join('')}${btn('Start full paper','mock('+k+')','primary')}</div>`).join('')}
+function mocks(){return `<h1>Mock exams</h1><p>2026 section timers · Original training questions. Difficulty and topic mix differ from SSC. Finishing a section locks it. Keep this tab open.</p>`+patterns.map((a,k)=>`<div class="card"><h2>${names[k]}</h2><p>+${k==1?'3 / −1':'2 / −0.5'} · ${k==1?'Computer scored separately. Complete DEST in the typing lab.':''}</p>${a.map(([s,n,m],j)=>'<div class="row">'+subjects[s]+' · '+n+' Q · '+m+' min<span class="right"></span>'+btn('Section only','mock('+k+','+j+')')+'</div>').join('')}${btn('Start full paper','mock('+k+')','primary')}</div>`).join('')}
 function mock(k,j){start(names[k],(j==null?patterns[k]:[patterns[k][j]]).map(([s,n,min])=>({q:examPool(s,n,k?2:1),min})),k==1?3:2,k==1?1:.5)}
 function start(name,sections,pos,neg,i,num){exam={name,sections,pos,neg,i,num,part:0,all:[]};newPart();go('Test');timer=setInterval(tick,300);tick()}
 function newPart(){let e=exam,a=e.sections[e.part];e.q=a.q.map(x=>({...x,opts:shuffle(x.opts),sec:0}));e.j=0;e.end=a.min?Date.now()+60000*a.min:0;e.since=Date.now()}
@@ -70,7 +135,7 @@ for(let x of e.all){x.ok=x.answer===x.a||!!(e.num&&x.answer&&isFinite(x.a)&&Numb
 let pct=Math.floor(correct*100/e.all.length)
 if(e.i!=null){D.scores[e.i]=pct;schedule(e.i,pct>=D.goal);D.last=e.i}
 e.record={name:e.name,score,comp,correct,total:e.all.length,pct,date:day()};D.tests.push(e.record);save();page='Results';render();scrollTo(0,0)}
-function results(){let e=exam,r=e.record;return `<h1>${r.correct} / ${r.total} correct</h1><p>${r.pct}% including skips · Score ${r.score}${e.name===names[1]?' · Computer separately '+r.comp:''}</p>${breakdown(e)}${e.i!=null?'<div class="focus">'+(done(e.i)?'Lesson target met. Review again when due.':'Review the worked example and the preceding lesson, then retry without a timer.')+link('Return to lesson','Lesson',e.i)+btn('Retry','topic(exam.i)')+'</div>':''}${e.all.map(x=>`<div class="card">${tagQ(x)}<b style="white-space:pre-line">${esc(x.q)}</b><p class="${x.ok?'':'bad'}">You · ${esc(x.answer||'Skipped')}　 Answer · ${esc(x.a)}</p><span style="white-space:pre-line">${esc(x.e)}</span> ${x.modelId?mathButton('Review model',x.modelId):link('Review lesson','Lesson',x.i)}</div>`).join('')}`}
+function results(){let e=exam,r=e.record;return `<h1>${r.correct} / ${r.total} correct</h1><p>${r.pct}% including skips · Score ${r.score}${e.name===names[1]?' · Computer separately '+r.comp:''}</p>${breakdown(e)}${e.i!=null?'<div class="focus">'+(done(e.i)?'Lesson target met. Review again when due.':'Review the worked example and the preceding lesson, then retry without a timer.')+returnAfterTest()+'</div>':''}${e.all.map(x=>`<div class="card">${tagQ(x)}<b style="white-space:pre-line">${esc(x.q)}</b><p class="${x.ok?'':'bad'}">You · ${esc(x.answer||'Skipped')}　 Answer · ${esc(x.a)}</p><span style="white-space:pre-line">${esc(x.e)}</span> ${x.modelId?mathButton('Review model',x.modelId):link('Review lesson','Lesson',x.i)}</div>`).join('')}`}
 function nexts(){let a=D.pref.map(s=>by(s).filter(i=>!done(i))),out=[];while(a.some(x=>x.length))for(let x of a)if(x.length)out.push(x.shift());return out}
 function planner(){let q=nexts(),now=Date.now(),todo=ids.filter(i=>D.due[i]).sort((a,b)=>D.due[a].at-D.due[b].at),rows=[]
 if(D.level)q.sort((a,b)=>(D.scores[a]??101)-(D.scores[b]??101));for(let j=0;j<(arg||7);j++){let t=new Date(now+j*DAY),rest=D.rest.includes(t.getDay()),cap=rest?0:Math.max(0,D.hours*60-(j?0:Math.floor((D.time[day()]||0)/60))),a=[]
@@ -539,7 +604,7 @@ function segments(k,entries){return '<div class="row">'+entries.map(([v,t])=>btn
 function practice(){
  const last=currentLog(),s=P.s,i=P.i,top=i===-1,wide=i===-2
  let h='<h1>Chapter practice</h1><div class="row"><label>Subject　<select onchange="chooseStep(\'s\',+this.value)">'+opt(subjects,s)+'</select></label>'+link('Original 567 questions','Classic')+'</div>'
- if(top)return h+(s===0?'<div class="card"><h2>Maths by model</h2>'+mathButton('Open all 266 models →',0,'primary')+'<p>Notes, videos and topic tests from your 120-day plan</p></div><h2>Beginner chapter bank</h2>':'')+'<div class="row"><h2>'+subjects[s]+'</h2><span class="right"></span>'+btn('Mix all chapters →',"chooseStep('i',-2)")+'</div><p>Choose a chapter, then practise one model or mix all three. Each chapter includes 240 generated variants. Counts show your submitted attempts.</p>'+(s===5?link('Open the timed typing lab','Typing lab'):'')+'<div class="grid">'+by(s).map((id,j)=>{let [n,c]=trail(id,last);return '<button class="tile" onclick="chooseStep(\'i\','+id+')"><span class="tag">'+(j+1)+'</span><span><b>'+esc(lessons[id][1])+'</b><small>'+n+' / 240 attempted · '+c+' correct</small>'+bar(n,240)+'</span>›</button>'}).join('')+'</div>'
+ if(top)return h+'<div class="row"><h2>'+subjects[s]+'</h2><span class="right"></span>'+btn('Mix all chapters →',"chooseStep('i',-2)")+'</div><p>Choose a chapter, then practise one model or mix all three. Each chapter includes 240 generated variants. Counts show your submitted attempts.</p>'+(s===5?link('Open the timed typing lab','Typing lab'):'')+'<div class="grid">'+by(s).map((id,j)=>{let [n,c]=trail(id,last);return '<button class="tile" onclick="chooseStep(\'i\','+id+')"><span class="tag">'+(j+1)+'</span><span><b>'+esc(lessons[id][1])+'</b><small>'+n+' / 240 attempted · '+c+' correct</small>'+bar(n,240)+'</span>›</button>'}).join('')+'</div>'
  const q=filtered(last),n=Math.min(P.n||Math.min(240,q.length),q.length),fresh=q.filter(x=>!last.has(x.id)).length
  return h+btn('← '+subjects[s],"chooseStep('i',-1)",'text')+'<h2>'+(wide?'All chapters mixed':esc(lessons[i][1]))+'</h2>'+
  '<div class="card"><h3>1　Question model</h3>'+segments('m',[[-1,'All models mixed'],...(wide?[]:studyModels(i).map((x,j)=>[j,x]))])+
@@ -1129,7 +1194,7 @@ function mathLesson(id){
  let item=models[id],c=item.chapter,n=2+mathExample,[q,a,e]=item.generate(n,2+(n*7)%9),j=mathOrder.indexOf(id),note='math'+id,r=mathProgress(id,currentLog())
  return '<div class="read">'+mathButton('← '+c.title,-1-c.idx)+'<div class="row">'+mathBadge(id)+'<small>'+r.ok+' correct · '+r.n+' attempted</small></div><h1>'+esc(mathName(id))+'</h1>'+studioClips(id)+'<div class="card"><h3>How to solve it</h3><p>'+esc(item.note)+'</p><div class="focus"><b>Worked example '+(mathExample+1)+' / 10</b><p>'+esc(q)+'</p><details><summary>Show the working</summary>'+esc(e)+'<br><b>Answer · '+esc(a)+'</b></details>'+btn('Another example','mathExample=(mathExample+1)%10;render()')+'</div><details><summary>My notes</summary><textarea aria-label="My model notes" oninput="D.notes[\''+note+'\']=this.value;save()">'+esc(D.notes[note])+'</textarea></details></div>'+mathActions(id)+'<div class="card"><h3>Ready to move on?</h3><p>Explain the method without notes and solve a fresh question. Mark this model complete when you can do both.</p><div class="row">'+btn(lessonCompleted(id)?'✓ Completed · undo':'Mark complete','completeModel('+id+',false)')+btn(id===c.hi?'Finish & review chapter':'Finish & next model','completeModel('+id+',true)','primary')+'</div></div>'+'<div class="row">'+(j?mathButton('← Previous',mathOrder[j-1]):'')+(id<c.hi?mathButton('Next · '+esc(mathName(id+1)),id+1):mathButton('Chapter review',-1-c.idx))+'</div></div>'
 }
-function mathScreen(){return arg===998?studioMath():arg===999?examCentre():arg===0?studioModels():arg<0?studioChapter(planSections[-1-arg]):mathLesson(arg)}
+function mathScreen(){return arg===998?syllabus(0,1):arg===999?examCentre():arg===0?modelDesk():arg<0?chapterDesk(planSections[-1-arg]):modelDeskItem(arg)}
 function mathResults(e){
  let a=new Map()
  if(e.all[0].ref){
@@ -4398,9 +4463,139 @@ const recentSources={
   "2026-05-24",
   "Dear Mathematician",
   "7. Area of the four walls of a room with length, width, and height of l, b, and h respectively"
+ ],
+ "6MWFLRMsFpo": [
+  "2026-06-26",
+  "PW Andhra Pradesh 9th & 10th",
+  "Number system in 1 Shot | Maths | AP 9th Class in Telugu | All Topics Covered"
+ ],
+ "lEDX4jwpc6g": [
+  "2026-05-28",
+  "myexamrevision",
+  "Circle Theorems - GCSE Maths"
+ ],
+ "umDS_q9LsQc": [
+  "2026-09-08",
+  "Nova GCSE",
+  "HCF & LCM — Year 10 GCSE Maths Worked Examples | IGCSE Exam Questions & Revision"
+ ],
+ "loagngIYntQ": [
+  "2026-01-24",
+  "PW Foundation English",
+  "SURFACE AREA AND VOLUME Class 10 Maths | Complete One Shot in Pure English"
+ ],
+ "OfxeUPHcclM": [
+  "2026-09-06",
+  "PARMAR CLIPS",
+  "SSC CGL 2026 Geometry | Tangent to Circle | Important Questions & Concept"
+ ],
+ "Oqf_EOqdmBY": [
+  "2026-06-20",
+  "Mathnetics by SRS",
+  "GCSE Circle Theorems #5 | Tangent to a Circle Theorem (Proof + Exam Questions)"
+ ],
+ "RqnNyMPyOuQ": [
+  "2026-10-01",
+  "RWA SSC EXAMS",
+  "Similarity & Congruence Complete Revision | SSC CGL Geometry Most Important Topic | Rahul Teotia Sir"
+ ],
+ "4YYdkPa1H4w": [
+  "2026-01-03",
+  "Maths Mania",
+  "All Centers of Triangle in One Video | Incenter Circumcenter Orthocenter Centroid | SSC & Railway"
+ ],
+ "1KNEnTKths4": [
+  "2026-06-05",
+  "AptiMaths",
+  "🥇 Complete Polygon 🔥 | Geometry| One Shot Revision | SSC CGL 2026"
+ ],
+ "zA1CwXUKZl0": [
+  "2026-03-11",
+  "Khan Academy India - English",
+  "Trigonometric ratios of complementary angles | Trigonometry |TG Grade 10 | Math | Khan Academy"
+ ],
+ "e6_ZAuQkPQY": [
+  "2026-03-08",
+  "Clopensets",
+  "Radian and Degree Measure | Precalculus (2026 Update)"
+ ],
+ "vMphHdYeVkE": [
+  "2026-01-22",
+  "GCSE Maths Pro",
+  "Frequency Polygons | GCSE Maths Pro"
+ ],
+ "p3iCdviUdW8": [
+  "2026-02-02",
+  "GCSE Maths Pro",
+  "Drawing Histograms | GCSE Maths Pro"
  ]
 }
 const recentIndex=[
+ [
+  28,
+  0,
+  "p3iCdviUdW8"
+ ],
+ [
+  28,
+  0,
+  "vMphHdYeVkE"
+ ],
+ [
+  27,
+  0,
+  "e6_ZAuQkPQY"
+ ],
+ [
+  27,
+  0,
+  "zA1CwXUKZl0"
+ ],
+ [
+  25,
+  2,
+  "1KNEnTKths4"
+ ],
+ [
+  23,
+  2,
+  "4YYdkPa1H4w"
+ ],
+ [
+  16,
+  2,
+  "RqnNyMPyOuQ"
+ ],
+ [
+  17,
+  0,
+  "Oqf_EOqdmBY"
+ ],
+ [
+  17,
+  2,
+  "OfxeUPHcclM"
+ ],
+ [
+  18,
+  0,
+  "loagngIYntQ"
+ ],
+ [
+  6,
+  0,
+  "umDS_q9LsQc"
+ ],
+ [
+  24,
+  0,
+  "lEDX4jwpc6g"
+ ],
+ [
+  5,
+  1,
+  "6MWFLRMsFpo"
+ ],
  [
   200,
   2,
@@ -9173,6 +9368,7 @@ function toggleWatch(code,b){
  D.classDone??={};D.classDone[code]=!videoDone(code);save()
  document.querySelectorAll('[data-topic]').forEach(r=>r.querySelector('b').textContent=topicSeen(+r.dataset.topic)?'✓':'▷')
  b.textContent=videoDone(code)?'✓ Watched':'Mark watched'
+ let status=b.closest('.classPlayerBox')?.querySelector('.byLine b');if(status)status.textContent=videoDone(code)?'Watched':newUpload(code)?'Selected class':'Archive'
  
 }
 function shellUI(){
@@ -9328,14 +9524,218 @@ function studioClips(id){
  walkThrough(id)+'<details class="variant"><summary>Full chapter · '+esc(c.title)+'</summary>'+primaryBlock(optionsFor(k,l),0,k,l,'Chapter class')+'</details>'
 }
 
+// One curriculum. Stable lesson IDs remain independent of the order on screen.
+const paperLabel=s=>s<4?'Tier I & Tier II':s<6?'Tier II · Paper I':s===6?'Tier II · Paper II':'Tier II · Paper III'
+const subjectNames=['Quantitative Aptitude','English','Reasoning','General Awareness','Computer Knowledge','Typing & DEST','Statistics','Finance & Economics']
+const smallNum=x=>String(x).padStart(2,'0')
+const unitFor=i=>paths[lessons[i][0]].find(u=>u[1].includes(i))
+const positionOf=i=>by(lessons[i][0]).indexOf(i)
+const pageName=['Lesson','Watch','Drill']
+const routeNames={'Dashboard':'','Video library':'videos','Subject':'subject','Lesson':'lesson','Watch':'watch','Drill':'practise','Maths models':'maths','Study plan':'plan','Search':'search','Mock exams':'mocks','Progress':'progress','Revision':'revision','Library':'library','Settings':'settings','Exam guide':'exam','Typing lab':'typing','Practice':'practice','Classic':'classic'}
+const primaryTopics={3:[1],5:[14],6:[15],7:[2],8:[6],9:[7],10:[9],11:[3],12:[8],13:[10,11],14:[12,13],15:[16,4],16:[19],18:[21,22],19:[17,18],20:[25,24,23],21:[0],22:[20],29:[5]}
+const mapOfModels=planSections.map(c=>c.idx===4?15:c.i)
+const sequenceMath=by(0).flatMap(i=>(primaryTopics[i]||[]).map(idx=>planSections[idx]))
+const shade=['#6c54d5','#c85c29','#087e70','#2861b0','#bb4c79','#9b6a0b','#14718c','#58771a']
+function pathFirst(s){
+ const a=by(s),last=D.courseLast?.[s]??D.last
+ return a.includes(last)&&!done(last)?last:a.find(i=>!done(i))??a[0]
+}
+const trackUrl=(i,mode=0)=>`go('${pageName[mode]}',${i})`
+const trackBtn=(i,text,mode=0,cls='')=>btn(text,trackUrl(i,mode),cls)
+function subjectIcon(s){return `<span class="courseIcon" style="background:${tints[s]};color:${shade[s]}">${svg(icons[s])}</span>`}
+function pathCard(s,video=false){
+ const a=by(s),n=count(s),i=pathFirst(s)
+ return `<button class="pathCard" onclick="go('${video?'Lectures':'Subject'}',${s})">${subjectIcon(s)}
+ <span class="pathText"><strong>${subjectNames[s]}</strong><small>${paths[s].length} units · ${a.length} lessons</small></span>
+ <span class="cardArrow">${ui('go')}</span><span class="strip">${bar(n,a.length)}<small>${n}/${a.length}</small></span></button>`
+}
+function subjectHub(video=false){
+ const list=D.pref.length?D.pref:[0,1,2,3],activeSubject=list.includes(lessons[D.last][0])?lessons[D.last][0]:list[0]
+ const s=list.find(x=>x===activeSubject&&count(x)<by(x).length)??list.find(x=>count(x)<by(x).length)??activeSubject
+ const i=pathFirst(s),started=D.courseLast!=null||D.last!==0||D.log.length,mode=D.resumeMode?.[i]||0
+ const groups=[['Core subjects','Tier I & Tier II',[2,3,0,1]],['Qualifying tests','Tier II · Paper I',[4,5]]]
+ return `<div class="classHome"><div class="leadLine"><h1>${video?'Video classes':'My subjects'}</h1>${link('Exam guide '+ui('go'),'Exam guide',0,'ghost')}</div>
+ ${video?'<p>Choose a subject, then a lesson. You can switch between the lesson, its class and practice without losing your place.</p>':
+ `<section class="resumeBand"><div><span class="overline">${started?'Continue studying':'Start here'} · ${subjectNames[s]}</span><h2>${esc(lessons[i][1])}</h2><span>Lesson ${positionOf(i)+1} of ${by(s).length} &nbsp; / &nbsp; ${esc(unitFor(i)[0])}</span></div>${trackBtn(i,(started?['Resume lesson','Resume class','Resume practice'][mode]:'Start lesson')+' '+ui('go'),mode,'cream')}</section>`}
+ ${groups.map(([t,h,arr])=>`<div class="bandLabel"><h2>${t}</h2><span>${h}</span></div><div class="courseTiles">${arr.map(s=>pathCard(s,video)).join('')}</div>`).join('')}
+ <details class="special" ${D.pref.some(x=>x>5)?'open':''}><summary>Post-specific papers <small>Statistics · Finance & Economics</small></summary>
+ <p>Choose Statistics for Junior Statistical Officer or Statistical Investigator Grade II. Choose Finance & Economics for Assistant Audit Officer or Assistant Accounts Officer.</p>
+ <div class="courseTiles">${pathCard(6,video)+pathCard(7,video)}</div></details></div>`
+}
+function subjectHeader(s,below=''){
+ return `<div class="pathCrumb">${link('My subjects','Dashboard',0,'ghost')}<span>›</span>${below?link(subjectNames[s],'Subject',s,'ghost')+'<span>›</span>'+esc(below):subjectNames[s]}</div>`
+}
+function pathUnits(s,i,mode=0,compact=false){
+ const a=by(s)
+ return paths[s].map(([name,items],j)=>`<details class="pathUnit" ${items.includes(i)?'open':''} name="lesson-path"><summary><span class="unitDigit">${smallNum(j+1)}</span><strong>${esc(name)}</strong><small>${items.filter(done).length}/${items.length}</small></summary>
+ ${items.map(k=>`<button class="pathRow ${k===i?'current':''}" onclick="${trackUrl(k,mode)}" ${i===k&&compact?'aria-current="step"':''}>
+ <span class="pathNumber ${done(k)?'done':''}">${done(k)?'✓':smallNum(a.indexOf(k)+1)}</span>
+ <span>${esc(lessons[k][1])}</span>${!compact&&i===k?'<small>'+(done(k)?'Review':'Next')+'</small>':''}${ui('go')}</button>`).join('')}</details>`).join('')
+}
+function syllabus(s,mode=0){
+ let a=by(s),i=pathFirst(s)
+ return subjectHeader(s)+`<div class="courseTitle">${subjectIcon(s)}<div><span class="overline">${paperLabel(s)}</span><h1>${subjectNames[s]}</h1></div></div>
+ <div class="sheetLayout"><section><div class="unitLabel"><h2>${mode===1?'Video syllabus':'Course outline'}</h2><small>${a.length} lessons</small></div>${pathUnits(s,i,mode)}</section>
+ <section class="nextBox"><span class="overline">Lesson ${positionOf(i)+1} of ${a.length}</span>
+ <h3>${esc(lessons[i][1])}</h3>${trackBtn(i,(mode===1?'Watch class':mode===2?'Start practice':'Open lesson')+' '+ui('go'),mode,'primary')}
+ <div class="subMeter">${bar(count(s),a.length)}<small>${count(s)} of ${a.length} lessons passed</small></div>
+ ${s===0?mathButton('Browse maths models',0,'text'):s===5?link('Open typing lab','Typing lab',0,'text'):''}
+ ${s!==5?link('Custom practice','Practice',s,'text'):''}</section></div>`
+}
+function topicOptions(i){
+ if(lessons[i][0]!==0)return [[i,lessons[i][1]]]
+ let arr=(primaryTopics[i]||[]).map(k=>[200+k,planSections[k].title])
+ if(allTopics.has(i))arr.unshift([i,lessons[i][1]])
+ if(i===24)arr.push([219,'Geometry · circle theorems'])
+ if(i===26)arr.push([222,'Mensuration 3D'])
+ if(i===28)arr.push([225,'Reading charts'])
+ return arr
+}
+const classesFor=i=>topicOptions(i).flatMap(([k])=>allTopics.get(k)||[])
+const teacherPref=()=>D.sub?.[0]??D.lang
+function chooseLecture(i,val){D.courseVideo??={};D.courseVideo[i]??={};D.courseVideo[i][lang(i)]=val;save();render()}
+function chooseLanguage(i,l){
+ const s=lessons[i][0];D.sub[s]=l;delete D.local[i]
+
+ save();render()
+}
+function mediaChoices(i,arr,code){
+ return `<div class="classChoices">${arr.map(([c,t,l])=>`<button class="selectionRow ${code===c?'chosen':''}" onclick="chooseLecture(${i},'${c}')"><strong>${esc(who(c))} · ${mediumName(l)}</strong><small>${when(c)} · ${esc(cleanTitle(c))}</small></button>`).join('')}</div>`
+}
+function classPanel(i){
+ const s=lessons[i][0],l=lang(i),all=prioritise(classesFor(i),l).filter((x,j,a)=>a.findIndex(v=>v[0]===x[0])===j),current=all.filter(v=>newUpload(v[0])),older=all.filter(v=>!newUpload(v[0]))
+ let same=current.filter(x=>x[2]===l),choice=all.find(x=>x[0]===D.courseVideo?.[i]?.[l])??same[0]
+ const tabs=langs.map((name,j)=>btn(name,'chooseLanguage('+i+','+j+')',j===l?'chosen':'')).join('')
+ let html=`<div class="langBar"><b>Class language</b><div class="language">${tabs}</div></div>`
+ if(choice){
+  let [c,t,m]=choice
+  html+=`<div class="classPlayerBox"><div class="byLine"><span>${mediumName(m)} · ${when(c)}</span><b>${!newUpload(c)?'Archive':videoDone(c)?'Watched':'Selected class'}</b></div><h3>${esc(who(c))}</h3>
+  <p>${esc(cleanTitle(c))}</p><button class="playLesson" onclick="playVideo(this,'${c}',0)">${ui('play')} Play class</button><div class="stream"></div>
+  <div class="filmTools">${btn(videoDone(c)?'✓ Watched':'Mark watched',"toggleWatch('"+c+"',this)",'ghost')}${readExternal('https://www.youtube.com/watch?v='+c,'YouTube')}</div></div>`
+ }else html+=`<p class="noticeLine">No 2026 class listed in ${langs[l]} for this lesson. Choose another language below, or continue with the written lesson.</p>`
+ let other=current.filter(x=>x[0]!==choice?.[0])
+ if(other.length)html+=`<details class="optionsFold" ${!choice||topicOptions(i).length>1?'open':''}><summary>${same.length?'More classes':'Other languages'} (${other.length})</summary>${mediaChoices(i,other,choice?.[0])}</details>`
+ if(older.length)html+=`<details class="optionsFold"><summary>2025 archive (${older.length})</summary>${mediaChoices(i,older,choice?.[0])}</details>`
+ return html
+}
+function studyNotes(i){
+ const [s,t,b,w,m,te,hi,qs]=lessons[i],l=lang(i)
+ return `<section class="lessonCopy"><div class="lessonControls"><select aria-label="Lesson language" onchange="chooseLanguage(${i},+this.value)">${opt(langs,l)}</select>${btn(D.marks[i]?'★ Saved':'☆ Save','D.marks[arg]=!D.marks[arg];save();render()','ghost')}</div>${l?'<p class="translated">'+esc(l===1?te:hi)+'</p>':''}<h2>Key idea</h2><p>${esc(b)}</p>${visual(i)}
+ <div class="exampleBox"><span class="overline">Worked example</span><p>${esc(w)}</p></div>
+ <h3>Try it yourself</h3><p>${esc(qs[0][0])}</p>
+ <details class="optionsFold"><summary>Show answer</summary><p><strong>${esc(qs[0][1])}</strong> · ${esc(qs[0][5])}</p></details>
+ <p class="trap"><b>Watch out</b> &nbsp;${esc(m)}</p>
+ <details class="optionsFold"><summary>My notes</summary><textarea aria-label="My notes" oninput="D.notes[${i}]=this.value;save()">${esc(D.notes[i])}</textarea></details></section>`
+}
+function linkedModels(i){
+ if(lessons[i][0]!==0)return ''
+ let bonus={17:[19],23:[19],24:[19],25:[19],26:[22],27:[17],28:[23,25]}
+ let list=(primaryTopics[i]||bonus[i]||[]).map(idx=>planSections[idx])
+ if(!list.length)return ''
+ return `<div class="attachedModels"><h3>Related maths models</h3>${list.map(c=>`<button class="selectChapter" onclick="go('Maths models',${-1-c.idx})"><span>${esc(c.title)}</span><small>${c.lo>266?'Extra topic':'M'+c.lo+'–'+c.hi}</small>${ui('go')}</button>`).join('')}</div>`
+}
+function guidedPractice(i){
+ let s=lessons[i][0],goal=D.goal,prior=D.scores[i]
+ return `<div class="checkBox"><span class="overline">Lesson check</span><h2>${lessons[i][7].length>5?5:lessons[i][7].length} questions · Untimed</h2>
+ <p>Score ${goal}% to pass this lesson.${prior!=null?' Your last score was '+prior+'%.':''}</p>
+ ${btn('Check understanding '+ui('go'),'topic('+i+')','primary')}</div>
+ ${s===5?'<div class="exampleBox"><h3>Practise typing</h3>'+link('Start typing lab','Typing lab',0,'primary')+'</div>':''}
+ ${linkedModels(i)}<details class="optionsFold"><summary>More practice options</summary><div class="row">${btn('Timed lesson check','topic('+i+',true)')+btn('Custom question set','openBank('+i+')')}</div></details>`
+}
+function classView(i,mode){
+ const s=lessons[i][0],a=by(s),j=a.indexOf(i),u=unitFor(i),next=a[j+1],prev=a[j-1]
+ let outline=pathUnits(s,i,mode,true)
+ return subjectHeader(s,'Lesson '+(j+1))+`<div class="learningGrid"><section class="readingPane">
+ <div class="lessonTitle"><span class="overline">Unit ${paths[s].indexOf(u)+1} · ${esc(u[0])}</span>
+ <h1>${esc(lessons[i][1])}</h1></div>
+ <div class="steps">${['Learn','Watch','Practise'].map((t,k)=>trackBtn(i,'<span>'+(k+1)+'</span>'+t,k,k===mode?'selected':'')).join('')}</div>
+ <div class="stepBody">${mode===0?studyNotes(i):mode===1?classPanel(i):guidedPractice(i)}</div>
+ <div class="pathFooter">${mode?trackBtn(i,mode===2?'← Watch':'← Learn',mode-1,'ghost'):prev!=null?trackBtn(prev,'← Previous',0,'ghost'):link('All lessons','Subject',s,'ghost')}
+ ${mode<2?trackBtn(i,(mode?'Practise':'Watch class')+' '+ui('go'),mode+1,'primary'):next!=null?trackBtn(next,'Next lesson '+ui('go'),0,'primary'):link('Subject overview','Subject',s,'primary')}</div>
+ </section><section class="outlinePane"><div class="unitLabel"><h2>${subjectNames[s]}</h2><small>${j+1}/${a.length}</small></div>${outline}</section></div>`
+}
+function returnAfterTest(){
+ let i=exam.i
+ if(i==null)return ''
+ let s=lessons[i][0],next=by(s)[positionOf(i)+1]
+ return `<div class="afterTest">${done(i)?(next==null?link('Back to subject','Subject',s,'primary'):trackBtn(next,'Next · '+esc(lessons[next][1]),0,'primary')):trackBtn(i,'Review lesson',0,'primary')}${btn('Retry','topic(exam.i)')}</div>`
+}
+
+function simpleShell(){
+ where.textContent='SSC CGL 2026'
+ const searchBtn=document.querySelector('header .search')
+ searchBtn.innerHTML=ui('search')+'<span>Search lessons</span>'
+ searchBtn.setAttribute('aria-label','Search lessons')
+ $('menu').innerHTML=ui('bars')
+ document.querySelector('header [aria-label=Theme]').innerHTML=ui('moon')
+ let s=pageName.includes(page)?lessons[arg][0]:['Subject','Lectures'].includes(page)?arg:page==='Maths models'?0:lessons[D.last][0]
+ let section=pageName.includes(page)||page==='Subject'?'Dashboard':page==='Lectures'?'Video library':page
+ let entry=(p,title=p,ico=menuList.find(x=>x[0]===p)?.[1])=>link(svg(ico)+title,p,p==='Practice'?s:0,section===p?'on':'')
+ side.innerHTML=`<button class="brand" onclick="go('Dashboard')">${swLogo} Stepwise</button><nav>
+ <small>Study</small>${entry('Dashboard','My subjects')+entry('Study plan')+entry('Revision')+entry('Progress')}
+ <small>Training</small>${entry('Practice','Practice sets')+entry('Mock exams')+entry('Typing lab')}
+ <small>Library</small>${entry('Library','Notes & saved')+entry('Video library','Video classes',iconUI.play)+entry('Maths models','Maths models',icons[0])}
+ <div class="navEnd">${entry('Settings')}</div></nav>`
+ document.title=(pageName.includes(page)?lessons[arg][1]:page==='Subject'?subjectNames[arg]:page==='Dashboard'?'SSC CGL':page)+' · Stepwise'
+}
+function pushPath(p,a){
+ if(typeof location==='undefined'||typeof history==='undefined')return
+ let slug=p==='Lectures'?'videos/'+a:routeNames[p]
+ if(slug==null)return
+ if([...pageName,'Subject','Practice'].includes(p)||p==='Maths models'&&a)slug+='/'+(p==='Practice'&&a===-1?P.s:a)
+ let hash=slug?'#'+slug:''
+ if(location.hash!==hash)try{history.pushState(null,'',location.pathname+location.search+hash)}catch{}
+}
+function navigatePath(){
+ let [slug,num]=location.hash.slice(1).split('/'),v=Number(num||0)
+ let p=slug==='videos'&&num!=null?'Lectures':Object.keys(routeNames).find(x=>routeNames[x]===slug)
+ if(!p||!Number.isInteger(v)||pageName.includes(p)&&!lessons[v]||['Subject','Practice','Lectures'].includes(p)&&!courseOrder[v]||p==='Maths models'&&v&&v!==998&&v!==999&&!models[v]&&!planSections[-1-v]){p='Dashboard';v=0}
+ go(p,v,true)
+}
+function classSearch(){
+ return '<h1>Search</h1><input class="newSearch" aria-label="Search" placeholder="Lesson, teacher or model number" oninput="findClass(this.value)"><div id="lessonMatches"></div>'
+}
+function findClass(v){
+ let q=v.trim().toLowerCase(),rows=[]
+ if(q)for(let s of paperOrder)for(let i of by(s)){
+ let label=subjectNames[s]+' · '+unitFor(i)[0],t=lessons[i][1]
+ let match=(label+' '+t+(s===0?' maths':'')).toLowerCase().includes(q)
+ let teacher=!match&&classesFor(i).find(([c])=>who(c).toLowerCase().includes(q))
+ if(match||teacher)rows.push(trackBtn(i,'<span><strong>'+esc(t)+'</strong><small>'+esc(label)+(teacher?' · '+esc(who(teacher[0])):'')+'</small></span>'+ui('go'),teacher?1:0,'selectionRow'))
+ }
+ if(q)for(let c of sequenceMath)for(let id of c.list)if(/^(m)?[0-9]+$/.test(q)?Number(q.replace('m',''))===id:mathName(id).toLowerCase().includes(q))rows.push(mathButton(esc(mathName(id)),id,'selectionRow'))
+ $('lessonMatches').innerHTML=q?cards(rows):''
+}
+function modelDesk(){
+ return subjectHeader(0,'Models')+'<h1>Maths models</h1><p>Choose a chapter in lesson order. Model numbers match your original study plan.</p><input class="newSearch" aria-label="Find a model" oninput="mathFind(this.value)" placeholder="Search by topic or number, e.g. M061"><div id="mathFound"></div>'+
+ paths[0].map(([title,items])=>'<div class="bandLabel"><h2>'+esc(title)+'</h2></div>'+sequenceMath.filter(c=>items.includes(mapOfModels[c.idx])).map(c=>mathButton(esc(c.title)+'<small>'+(c.lo>266?'Extra':'M'+c.lo+'–'+c.hi)+'</small>'+ui('go'),-1-c.idx,'selectChapter')).join('')).join('')+
+ '<details class="optionsFold"><summary>Mixed practice and exam papers</summary>'+paperJump()+mathActions(0)+'</details>'
+}
+function chapterDesk(c){
+ const blocks=studyBlocks[c.idx],i=mapOfModels[c.idx],next=sequenceMath[sequenceMath.indexOf(c)+1]
+ let body=blocks.map(([end,title,tip],j)=>'<div class="bandLabel"><h2>'+esc(title)+'</h2></div><p>'+esc(tip)+'</p>'+c.list.filter(id=>id<=end&&(!j||id>blocks[j-1][0])).map(id=>mathButton('<span>'+esc(mathName(id))+'<small>'+esc(matchType(id))+'</small></span>'+(lessonCompleted(id)?'✓':ui('go')),id,'selectionRow')).join('')).join('')
+ return '<div class="modelDesk">'+mathButton('← Maths models',0)+'<h1>'+esc(c.title)+'</h1><div class="row">'+trackBtn(i,'Lesson · '+esc(lessons[i][1]),0,'ghost')+trackBtn(i,'Watch class',1,'ghost')+'</div>'+body+'<div id="endClass"><details class="optionsFold"><summary>Chapter test and workshop</summary>'+chapterExam(c)+mathActions(-1-c.idx)+'</details>'+(next?mathButton('Next chapter · '+esc(next.title),-1-next.idx,'primary'):mathButton('All chapters',0,'primary'))+'</div></div>'
+}
+function modelDeskItem(id){
+ let item=models[id],c=item.chapter,n=2+mathExample,[q,a,e]=item.generate(n,2+(n*7)%9),note='math'+id,l=courseLang(),k=200+c.idx,clips=sectionOptions(id,l)
+ return `<div class="modelDesk">${mathButton('← '+esc(c.title),-1-c.idx)}<h1>${esc(mathName(id))}</h1>
+ <p>${esc(item.note)}</p>${walkThrough(id)}
+ <details class="optionsFold"><summary>Video explanation · ${esc(matchType(id))}</summary>
+ ${languageSelect(0,l)}${clips.length?primaryBlock(clips,0,k,l,'Related method',false,true):'<p>No dedicated clip confirmed. Use the chapter class below.</p>'}
+ <details><summary>Full chapter classes</summary>${primaryBlock(optionsFor(k,l),0,k,l,'Chapter class')}</details></details>
+ <details class="optionsFold" ${mathExample?'open':''}><summary>More examples · ${mathExample+1}/10</summary><p>${esc(q)}</p><details><summary>Show working</summary>${esc(e)}<br><b>Answer · ${esc(a)}</b></details>${btn('Another example','mathExample=(mathExample+1)%10;render()')}</details>
+ <details class="optionsFold"><summary>My notes</summary><textarea oninput="D.notes['${note}']=this.value;save()">${esc(D.notes[note])}</textarea></details>
+ <details class="optionsFold"><summary>Practice sets & timed tests</summary>${mathActions(id)}</details>
+ <div class="pathFooter">${btn(lessonCompleted(id)?'✓ Studied':'Mark studied','completeModel('+id+',false)','ghost')+btn(id<c.hi?'Complete & continue':'Finish chapter','completeModel('+id+',true)','primary')}</div></div>`
+}
+
+
 let active=Date.now();for(let ev of ['keydown','pointerdown','scroll'])addEventListener(ev,()=>active=Date.now())
-setInterval(()=>{if(!document.hidden&&Date.now()-active<120000&&['Test','Lesson','Revision','Library','Typing lab','Maths models','Lectures','Subject'].includes(page)){D.time[day()]=(D.time[day()]||0)+5;save()}},5000)
+setInterval(()=>{if(!document.hidden&&Date.now()-active<120000&&['Test','Lesson','Watch','Drill','Revision','Library','Typing lab','Maths models','Lectures','Subject'].includes(page)){D.time[day()]=(D.time[day()]||0)+5;save()}},5000)
 if('serviceWorker'in navigator&&location.protocol!='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 init()
 
-function routeMath(){
-const match=location.hash.match(/^#maths(?:\/(-?\d+))?$/)
-if(match){let k=Number(match[1]||0);if(!k||k===998||k===999||models[k]||planSections[-1-k])go('Maths models',k)}
-}
-routeMath();studioRoute();addEventListener('hashchange',studioRoute)
-addEventListener('hashchange',routeMath)
+addEventListener('hashchange',navigatePath)
+if(location.hash)navigatePath()
+document.addEventListener('keydown',e=>{if(e.key==='Escape')side.classList.remove('show')})
+document.addEventListener('click',e=>{if(!side.contains(e.target)&&!$('menu').contains(e.target))side.classList.remove('show')})
