@@ -187,3 +187,26 @@ button.cream:hover{background:#efeefe}
 }
 @media(max-width:380px){.steps span{display:none}.courseIcon{width:37px;height:37px}.pathCard{gap:7px}.pathText strong{font-size:.94rem}#where{font-size:.8rem}header{padding:0 8px}.leadLine .ghost svg{display:none}}
 
+
+/* Keep long unit titles and their completion counts on separate grid tracks. */
+details.pathUnit{padding:0;overflow-wrap:normal}
+.pathUnit summary strong{min-width:0;overflow-wrap:break-word}
+.pathUnit summary small,.pathRow small,.unitLabel small,.strip small{flex:none;white-space:nowrap}
+.outlinePane .pathUnit{border-radius:11px;margin-bottom:7px}
+.outlinePane .pathUnit summary{padding:13px 11px}
+.outlinePane .pathUnit summary strong{font-weight:600}
+.outlinePane .pathUnit summary:after{margin-left:0}
+.pathUnit:not([open]) summary:hover{background:var(--soft)}
+.pathUnit summary:focus-visible,.pathRow:focus-visible{outline-offset:-3px}
+.lessonControls label{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:.83rem}
+.planLesson{display:flex;align-items:center;text-align:left;width:100%;gap:14px;margin-top:7px}
+.planLesson span{flex:0 0 29%;font-size:.83rem;color:var(--mut);font-weight:500}
+.planLesson svg{width:18px;height:18px;flex:none;margin-left:auto}
+@media(max-width:670px){
+.planLesson{display:block}.planLesson span{display:block;margin-bottom:4px}.planLesson svg{display:none}
+.lessonControls label{flex-wrap:wrap;gap:5px}.lessonControls .ghost{flex:none}.nextBox h3{font-size:1.06rem}
+.pathUnit summary .unitDigit{width:27px;height:27px}.pathUnit summary{gap:8px;padding:13px 11px}
+.pathRow{padding:9px 11px;line-height:1.4;overflow-wrap:break-word}.pathRow.current small{white-space:nowrap}
+.outlinePane .pathRow{font-size:.91rem}.outlinePane .pathUnit summary{font-size:.93rem}
+}
+

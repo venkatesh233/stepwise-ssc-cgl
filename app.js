@@ -139,8 +139,8 @@ function results(){let e=exam,r=e.record;return `<h1>${r.correct} / ${r.total} c
 function nexts(){let a=D.pref.map(s=>by(s).filter(i=>!done(i))),out=[];while(a.some(x=>x.length))for(let x of a)if(x.length)out.push(x.shift());return out}
 function planner(){let q=nexts(),now=Date.now(),todo=ids.filter(i=>D.due[i]).sort((a,b)=>D.due[a].at-D.due[b].at),rows=[]
 if(D.level)q.sort((a,b)=>(D.scores[a]??101)-(D.scores[b]??101));for(let j=0;j<(arg||7);j++){let t=new Date(now+j*DAY),rest=D.rest.includes(t.getDay()),cap=rest?0:Math.max(0,D.hours*60-(j?0:Math.floor((D.time[day()]||0)/60))),a=[]
-while(cap>=10&&todo.length&&day(D.due[todo[0]].at)<=day(t)){let i=todo.shift();a.push(link('Review · '+lessons[i][1],'Lesson',i));cap-=10}
-while(cap>=30&&q.length){let i=q.shift();a.push(link(lessons[i][1],'Lesson',i));cap-=30}
+while(cap>=10&&todo.length&&day(D.due[todo[0]].at)<=day(t)){let i=todo.shift();a.push(planLesson(i,true));cap-=10}
+while(cap>=30&&q.length){let i=q.shift();a.push(planLesson(i));cap-=30}
 rows.push('<div class="card"><h3>'+t.toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'})+'</h3>'+(rest?'Rest day':a.join(' ')||'Rest or revisit a difficult example.')+'</div>')}
 return '<h1>Study plan</h1><p>Each block allows 20 minutes to learn and 10 to practise or rest. Reviews take 10 minutes. The plan rebuilds from unfinished topics each day. New review dates appear after practice.</p><div class="row">'+[1,7,30].map((n,i)=>link(['Today','Week','30 days'][i],'Study plan',n,(arg||7)==n?'on':'')).join('')+link('Adjust plan','Settings')+'</div>'+rows.join('')}
 function review(i,ok){schedule(i,ok);D.reviews.push({i,ok,date:day()});save();cardIndex++;render()}
@@ -9550,8 +9550,8 @@ function pathCard(s,video=false){
  <span class="cardArrow">${ui('go')}</span><span class="strip">${bar(n,a.length)}<small>${n}/${a.length}</small></span></button>`
 }
 function subjectHub(video=false){
- const list=D.pref.length?D.pref:[0,1,2,3],activeSubject=list.includes(lessons[D.last][0])?lessons[D.last][0]:list[0]
- const s=list.find(x=>x===activeSubject&&count(x)<by(x).length)??list.find(x=>count(x)<by(x).length)??activeSubject
+ const list=D.pref.length?D.pref:[0,1,2,3],activeSubject=lessons[D.last][0]
+ const s=(D.courseLast||list.includes(activeSubject))&&count(activeSubject)<by(activeSubject).length?activeSubject:list.find(x=>count(x)<by(x).length)??activeSubject
  const i=pathFirst(s),started=D.courseLast!=null||D.last!==0||D.log.length,mode=D.resumeMode?.[i]||0
  const groups=[['Core subjects','Tier I & Tier II',[2,3,0,1]],['Qualifying tests','Tier II · Paper I',[4,5]]]
  return `<div class="classHome"><div class="leadLine"><h1>${video?'Video classes':'My subjects'}</h1>${link('Exam guide '+ui('go'),'Exam guide',0,'ghost')}</div>
@@ -9614,13 +9614,13 @@ function classPanel(i){
   <div class="filmTools">${btn(videoDone(c)?'✓ Watched':'Mark watched',"toggleWatch('"+c+"',this)",'ghost')}${readExternal('https://www.youtube.com/watch?v='+c,'YouTube')}</div></div>`
  }else html+=`<p class="noticeLine">No 2026 class listed in ${langs[l]} for this lesson. Choose another language below, or continue with the written lesson.</p>`
  let other=current.filter(x=>x[0]!==choice?.[0])
- if(other.length)html+=`<details class="optionsFold" ${!choice||topicOptions(i).length>1?'open':''}><summary>${same.length?'More classes':'Other languages'} (${other.length})</summary>${mediaChoices(i,other,choice?.[0])}</details>`
+ if(other.length)html+=`<details class="optionsFold" ${!choice?'open':''}><summary>${same.length?'More classes':'Other languages'} (${other.length})</summary>${mediaChoices(i,other,choice?.[0])}</details>`
  if(older.length)html+=`<details class="optionsFold"><summary>2025 archive (${older.length})</summary>${mediaChoices(i,older,choice?.[0])}</details>`
  return html
 }
 function studyNotes(i){
  const [s,t,b,w,m,te,hi,qs]=lessons[i],l=lang(i)
- return `<section class="lessonCopy"><div class="lessonControls"><select aria-label="Lesson language" onchange="chooseLanguage(${i},+this.value)">${opt(langs,l)}</select>${btn(D.marks[i]?'★ Saved':'☆ Save','D.marks[arg]=!D.marks[arg];save();render()','ghost')}</div>${l?'<p class="translated">'+esc(l===1?te:hi)+'</p>':''}<h2>Key idea</h2><p>${esc(b)}</p>${visual(i)}
+ return `<section class="lessonCopy"><div class="lessonControls"><label>Language<select aria-label="Lesson language" onchange="chooseLanguage(${i},+this.value)">${opt(langs,l)}</select></label>${btn(D.marks[i]?'★ Saved':'☆ Save','D.marks[arg]=!D.marks[arg];save();render()','ghost')}</div>${l?'<p class="translated">'+esc(l===1?te:hi)+'</p>':''}<h2>Key idea</h2><p>${esc(b)}</p>${visual(i)}
  <div class="exampleBox"><span class="overline">Worked example</span><p>${esc(w)}</p></div>
  <h3>Try it yourself</h3><p>${esc(qs[0][0])}</p>
  <details class="optionsFold"><summary>Show answer</summary><p><strong>${esc(qs[0][1])}</strong> · ${esc(qs[0][5])}</p></details>
@@ -9682,6 +9682,7 @@ function pushPath(p,a){
  if(typeof location==='undefined'||typeof history==='undefined')return
  let slug=p==='Lectures'?'videos/'+a:routeNames[p]
  if(slug==null)return
+ if(p==='Study plan'&&[1,7,30].includes(a))slug+='/'+a
  if([...pageName,'Subject','Practice'].includes(p)||p==='Maths models'&&a)slug+='/'+(p==='Practice'&&a===-1?P.s:a)
  let hash=slug?'#'+slug:''
  if(location.hash!==hash)try{history.pushState(null,'',location.pathname+location.search+hash)}catch{}
@@ -9690,7 +9691,15 @@ function navigatePath(){
  let [slug,num]=location.hash.slice(1).split('/'),v=Number(num||0)
  let p=slug==='videos'&&num!=null?'Lectures':Object.keys(routeNames).find(x=>routeNames[x]===slug)
  if(!p||!Number.isInteger(v)||pageName.includes(p)&&!lessons[v]||['Subject','Practice','Lectures'].includes(p)&&!courseOrder[v]||p==='Maths models'&&v&&v!==998&&v!==999&&!models[v]&&!planSections[-1-v]){p='Dashboard';v=0}
+ if(p==='Study plan'&&![1,7,30].includes(v))v=0
  go(p,v,true)
+}
+function openTeacher(i,code){
+ D.courseVideo??={};D.courseVideo[i]??={};D.courseVideo[i][lang(i)]=code;go('Watch',i)
+}
+function planLesson(i,review=false){
+ const s=lessons[i][0]
+ return trackBtn(i,'<span>'+(review?'Review · ':'')+subjectNames[s]+' · '+(positionOf(i)+1)+'</span>'+esc(lessons[i][1])+ui('go'),0,'planLesson')
 }
 function classSearch(){
  return '<h1>Search</h1><input class="newSearch" aria-label="Search" placeholder="Lesson, teacher or model number" oninput="findClass(this.value)"><div id="lessonMatches"></div>'
@@ -9701,7 +9710,7 @@ function findClass(v){
  let label=subjectNames[s]+' · '+unitFor(i)[0],t=lessons[i][1]
  let match=(label+' '+t+(s===0?' maths':'')).toLowerCase().includes(q)
  let teacher=!match&&classesFor(i).find(([c])=>who(c).toLowerCase().includes(q))
- if(match||teacher)rows.push(trackBtn(i,'<span><strong>'+esc(t)+'</strong><small>'+esc(label)+(teacher?' · '+esc(who(teacher[0])):'')+'</small></span>'+ui('go'),teacher?1:0,'selectionRow'))
+ if(match||teacher)rows.push(btn('<span><strong>'+esc(t)+'</strong><small>'+esc(label)+(teacher?' · '+esc(who(teacher[0])):'')+'</small></span>'+ui('go'),teacher?`openTeacher(${i},'${teacher[0]}')`:trackUrl(i),'selectionRow'))
  }
  if(q)for(let c of sequenceMath)for(let id of c.list)if(/^(m)?[0-9]+$/.test(q)?Number(q.replace('m',''))===id:mathName(id).toLowerCase().includes(q))rows.push(mathButton(esc(mathName(id)),id,'selectionRow'))
  $('lessonMatches').innerHTML=q?cards(rows):''
