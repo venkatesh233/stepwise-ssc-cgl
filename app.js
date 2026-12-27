@@ -10,15 +10,15 @@ function init(){try{D=JSON.parse(localStorage.getItem('stepwise1'))||D}catch{}re
 function setting(k,v){D[k]=v;save();if(k=='dark'){document.body.className=v?'dark':'';return}render()}
 const done=i=>D.scores[i]>=D.goal,lang=i=>D.local[i]??D.sub[lessons[i][0]]??D.lang,due=()=>ids.filter(i=>D.due[i]?.at<=Date.now()).sort((a,b)=>D.due[a].at-D.due[b].at),count=s=>by(s).filter(done).length
 function go(p,a=0){if(page=='Test'&&p!='Test'&&!confirm('Leave this test? Unsubmitted answers will be lost.'))return;clearInterval(timer);typing=null;
-if(location.protocol.startsWith('http')&&(p==='Maths models'||location.hash.startsWith('#maths'))&&p!=='Test'&&p!=='Results')history.replaceState(null,'',location.pathname+location.search+(p==='Maths models'?'#maths'+(a?'/'+a:''):''))
+if(location.protocol.startsWith('http')&&(p==='Maths models'||/^#(videos|subject|maths)/.test(location.hash))&&p!=='Test'&&p!=='Results')history.replaceState(null,'',location.pathname+location.search+(p==='Maths models'?'#maths'+(a?'/'+a:''):''))
 page=p;arg=a;if(p==='Maths models'){mathExample=0;mathPriority=0}side.classList.remove('show');if(p=='Practice'&&a!==-1)P=selection(a);if(p=='Lesson'){D.last=a;save()}if(p=='Lectures')filter=null;render();scrollTo(0,0)}
 function render(){
 document.body.className=D.dark?'dark':'';document.documentElement.style.fontSize=D.size+'px'
 where.textContent=page=='Dashboard'?'My dashboard':page
 side.innerHTML=`<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#116457"/><path d="M7 26V20H14V14H21V8H29V26" fill="#b8ebcf"/><circle cx="10" cy="10" r="3" fill="#ffcf65"/></svg>Stepwise</div><nav>${menuList.map(([t,p],i)=>([0,4,9].includes(i)?'<small>'+({0:'Study',4:'Training',9:'Resources'}[i])+'</small>':'')+link(svg(p)+t,t,0,page==t?'on':'')).join('')}</nav>`
-main.innerHTML=({'Maths models':mathScreen,'Dashboard':home,'Roadmap':road,'Subject':subject,'Lesson':lesson,'Study plan':planner,'Classic':classicPractice,'Practice':practice,'Mock exams':mocks,'Test':test,'Typing lab':lab,'Revision':revision,'Progress':progress,'Library':library,'Lectures':lectures,'Exam guide':()=>'<div class="card read">'+examHTML+'</div>','Settings':settings,'Search':search,'Results':results})[page]()
+main.innerHTML=({'Maths models':mathScreen,'Video library':libraryHome,'Dashboard':studioHome,'Roadmap':road,'Subject':studioSubject,'Lesson':lesson,'Study plan':planner,'Classic':classicPractice,'Practice':practice,'Mock exams':mocks,'Test':test,'Typing lab':lab,'Revision':revision,'Progress':progress,'Library':library,'Lectures':studioLectures,'Exam guide':()=>'<div class="card read">'+examHTML+'</div>','Settings':settings,'Search':search,'Results':results})[page]();shellUI()
 }
-function tile(s){return `<button class="tile" onclick="go('Subject',${s})"><span class="badge" style="background:#${colors[s]};color:#294d49">${svg(icons[s])}</span><span><b>${subjects[s]}</b><small>${count(s)} of ${by(s).length} mastered</small>${bar(count(s),by(s).length)}</span>›</button>`}
+function tile(s){return subjectTile(s)} function legacyTile(s){return `<button class="tile" onclick="go('Subject',${s})"><span class="badge" style="background:#${colors[s]};color:#294d49">${svg(icons[s])}</span><span><b>${subjects[s]}</b><small>${count(s)} of ${by(s).length} mastered</small>${bar(count(s),by(s).length)}</span>›</button>`}
 function home(){let i=!D.pref.includes(lessons[D.last][0])&&nexts().length?nexts()[0]:done(D.last)?by(lessons[D.last][0]).find(j=>!done(j))??nexts()[0]??D.last:D.last,l=lessons[i]
 return `<h1>Your study dashboard</h1><p>SSC CGL preparation &nbsp;·&nbsp; ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</p>
 <div class="hero">${art}<div class="cap">${subjects[l[0]]}　 /　 Lesson ${by(l[0]).indexOf(i)+1}</div><h2>${l[1]}</h2><p>${i===0?'Learn how digits become numbers with bundles of ten and single units.':esc(l[2].split('. ')[0])}</p>${link('Continue learning　 →','Lesson',i,'primary')}</div>
@@ -43,7 +43,7 @@ function lesson(){let i=arg,[s,t,b,w,m,te,hi,qs]=lessons[i],a=by(s),j=a.indexOf(
 return `<div class="read"><div class="row">${link('← '+subjects[s],'Subject',s)}<span class="right"></span><select aria-label="Lesson language" onchange="D.local[arg]=+this.value;save();render()">${opt(langs,l)}</select>${btn(D.marks[i]?'★ Saved':'☆ Save','D.marks[arg]=!D.marks[arg];save();render()')}</div><small>Lesson ${j+1} / ${a.length} · ${D.scores[i]==null?'No assessment yet':D.scores[i]+'% last check'}</small><h1>${esc(t)}</h1>${l?'<p>'+[t,te,hi][l]+' · '+(l==1?'ఉదాహరణ చదివి మీరే ప్రయత్నించండి.':'उदाहरण पढ़कर खुद कोशिश करें।')+'</p>':''}
 <div class="card"><small class="cap">0–1　Understand</small><p>Goal · Explain ${esc(t.toLowerCase())} in your own words and solve the practice questions.</p>${j?link('Review first · '+lessons[a[j-1]][1],'Lesson',a[j-1]):'<span class="tag">Start here · No prerequisites</span>'}<p>${esc(b)}</p>${visual(i)}<div class="focus"><b>2　Worked example</b><br>${esc(w)}</div>
 <h3>3　Try it yourself</h3>${esc(qs[0][0])}<details><summary>Hint</summary>${esc(m)}</details><details><summary>Show answer</summary>${esc(qs[0][1])} · ${esc(qs[0][5])}</details><h3>4　Watch for this</h3>${esc(m)}</div>
-${s===0?courseNav():''}<details><summary>Subject videos · ${langs[l]}</summary><p>Supplementary resources. Some cover other chapters.</p>${videos(s,l,t)}</details><details><summary>My notes</summary><textarea aria-label="Notes" oninput="D.notes[arg]=this.value;save()">${esc(D.notes[i])}</textarea></details>
+${lessonFilms(i,l)}<details><summary>My notes</summary><textarea aria-label="Notes" oninput="D.notes[arg]=this.value;save()">${esc(D.notes[i])}</textarea></details>
 <div class="card"><h3>5–7　Practice & review</h3><p>Original questions · Target ${D.goal}%. Try the untimed check first. Review errors before training for speed.</p><div class="row">${btn('Chapter practice','openBank(arg)')}${btn('Check understanding','topic(arg)','primary')}${btn('Timed round','topic(arg,true)')}${link('Review mistakes','Progress')}${s==5?link('Start typing','Typing lab'):''}</div></div>${j<a.length-1?link('Next · '+lessons[a[j+1]][1]+' →','Lesson',a[j+1]):link('Back to roadmap','Roadmap')}</div>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pick(s,n){let a=shuffle(by(s)).map(i=>shuffle(bank.filter(x=>x.i==i))),out=[];while(a.length&&out.length<n){for(let b of a)if(out.length<n)out.push(b.pop());a=a.filter(b=>b.length)}return out}
@@ -1127,9 +1127,9 @@ function mathFind(v){
 }
 function mathLesson(id){
  let item=models[id],c=item.chapter,n=2+mathExample,[q,a,e]=item.generate(n,2+(n*7)%9),j=mathOrder.indexOf(id),note='math'+id,r=mathProgress(id,currentLog())
- return '<div class="read">'+mathButton('← '+c.title,-1-c.idx)+'<div class="row">'+mathBadge(id)+'<small>'+r.ok+' correct · '+r.n+' attempted</small></div><h1>'+esc(mathName(id))+'</h1>'+modelVideos(id)+'<div class="card"><h3>How to solve it</h3><p>'+esc(item.note)+'</p><div class="focus"><b>Worked example '+(mathExample+1)+' / 10</b><p>'+esc(q)+'</p><details><summary>Show the working</summary>'+esc(e)+'<br><b>Answer · '+esc(a)+'</b></details>'+btn('Another example','mathExample=(mathExample+1)%10;render()')+'</div><details><summary>My notes</summary><textarea aria-label="My model notes" oninput="D.notes[\''+note+'\']=this.value;save()">'+esc(D.notes[note])+'</textarea></details></div>'+mathActions(id)+'<div class="card"><h3>Ready to move on?</h3><p>Explain the method without notes and solve a fresh question. Mark this model complete when you can do both.</p><div class="row">'+btn(lessonCompleted(id)?'✓ Completed · undo':'Mark complete','completeModel('+id+',false)')+btn(id===c.hi?'Finish & review chapter':'Finish & next model','completeModel('+id+',true)','primary')+'</div></div>'+'<div class="row">'+(j?mathButton('← Previous',mathOrder[j-1]):'')+(id<c.hi?mathButton('Next · '+esc(mathName(id+1)),id+1):mathButton('Chapter review',-1-c.idx))+'</div></div>'
+ return '<div class="read">'+mathButton('← '+c.title,-1-c.idx)+'<div class="row">'+mathBadge(id)+'<small>'+r.ok+' correct · '+r.n+' attempted</small></div><h1>'+esc(mathName(id))+'</h1>'+studioClips(id)+'<div class="card"><h3>How to solve it</h3><p>'+esc(item.note)+'</p><div class="focus"><b>Worked example '+(mathExample+1)+' / 10</b><p>'+esc(q)+'</p><details><summary>Show the working</summary>'+esc(e)+'<br><b>Answer · '+esc(a)+'</b></details>'+btn('Another example','mathExample=(mathExample+1)%10;render()')+'</div><details><summary>My notes</summary><textarea aria-label="My model notes" oninput="D.notes[\''+note+'\']=this.value;save()">'+esc(D.notes[note])+'</textarea></details></div>'+mathActions(id)+'<div class="card"><h3>Ready to move on?</h3><p>Explain the method without notes and solve a fresh question. Mark this model complete when you can do both.</p><div class="row">'+btn(lessonCompleted(id)?'✓ Completed · undo':'Mark complete','completeModel('+id+',false)')+btn(id===c.hi?'Finish & review chapter':'Finish & next model','completeModel('+id+',true)','primary')+'</div></div>'+'<div class="row">'+(j?mathButton('← Previous',mathOrder[j-1]):'')+(id<c.hi?mathButton('Next · '+esc(mathName(id+1)),id+1):mathButton('Chapter review',-1-c.idx))+'</div></div>'
 }
-function mathScreen(){return arg===998?courseIndex():arg===999?examCentre():arg===0?mathIndex():arg<0?courseChapter(planSections[-1-arg]):mathLesson(arg)}
+function mathScreen(){return arg===998?studioMath():arg===999?examCentre():arg===0?studioModels():arg<0?studioChapter(planSections[-1-arg]):mathLesson(arg)}
 function mathResults(e){
  let a=new Map()
  if(e.all[0].ref){
@@ -1382,8 +1382,213 @@ function courseChapter(c){
  }).join('')+'<small>Priority only filters the list. Clear the filter to see every lesson.</small><h2 id="endClass" style="scroll-margin-top:90px">3 · Review and test yourself</h2>'+chapterExam(c)+mathActions(-1-c.idx)+'<div class="row">'+courseNav()+(after?mathButton('Next chapter · '+esc(after.title),-1-after.idx,'primary'):paperJump())+'</div>'
 }
 
+// Linked video catalogue. Each entry uses the corresponding lesson index and language.
+const curated=[[33,0,"chjmnCSPnbw","The 8 Parts of Speech in English Grammar (+ Free PDF & Quiz)","English with Lucy"],[47,0,"CmqOXaSUpFo","How to Use the Passive Voice in English - English Grammar Lesson","Oxford Online English"],[48,0,"eplQBhE0-Hg","REPORTED SPEECH in English - Indirect Speech | Reported Speech | Direct Speech (+ Free PDF & Quiz)","English with Lucy"],[33,2,"cDxobNb3gD4","Parts of Speech | Fundamentals of English Grammar | Basic English Grammar | Part-1 | Rani Mam","English With Rani Mam"],[45,2,"-TR7nJu5Je8","Subject - Verb - Agreement  | English Grammar || SSC CGL 2023 || English With Rani Ma'am","English With Rani Mam"],[47,2,"0M_TRliuBkc","Active and Passive voice asked in recent Exams held in 2025 || Eduquity Pattern | Rani Ma'am","English With Rani Mam"],[48,2,"dHQermxTTf0","Narration in English grammar || Direct - Indirect Speech || English With Rani Ma'am","English With Rani Mam"],[49,2,"juO0XMsbZW4","Spotting Errors asked in SSC CGL 2025  | English With Rani Ma'am","English With Rani Mam"],[54,2,"vmtWBMiYIOY","One Word Substitution asked in SSC CGL 2022  | Vocabulary | By Rani Ma'am","English With Rani Mam"],[56,2,"91oXa-dbb_E","Cloze Test + PQRS + Passage | SSC CGL Mains 2025 | Demo - 1 | English With Rani Ma'am","English With Rani Mam"],[34,1,"soqcP88kg34","English Nouns Class for SSC CGL CHSL AP-TS SI Police Constable in Telugu by Sreenivaslu Reddy Sir","EVEREST COACHING POINT"],[45,1,"pb4lyOBWV78","SUBJECT VERB AGREEMENT DEMO CLASS (ONLINE COACHING) FOR SSC- CGL |B. SREENIVASULU REDDY DIRECTOR","EVEREST COACHING POINT"],[47,1,"RKbTgtVjFxQ","10 మార్కులు పక్కా!  ACTIVE VOICE & PASSIVE VOICE | One Shot Marathon | SSC  | BY Srinivasulu sir","EVEREST COACHING POINT"],[49,1,"c9PynEhg3ho","ERROR DETECTION MEGA MARATHON 🔥 | English Grammar Tricks | B.srinivasulu reddy sir","EVEREST COACHING POINT"],[54,1,"Y4jCQoTGBFU","TARGET-SSC CGL 2025 | EDUQUITY PATTERN || ONE WORD SUBSTITUTES CLASS-1 | English Rapid Revision","EVEREST COACHING POINT"],[58,1,"Aro0fs9dKvE","TARGET-SSC CGL 2025 | EDUQUITY PATTERN || READING COMPREHENSION CLASS-1 | English Rapid Revision","EVEREST COACHING POINT"],[60,2,"V3UBUlkXZ50","Set-92 ||NUMBER SERIES || MISSING NUMBER || SSC CGL 2023 QUESTIONS  | CLASS-1 | PIYUSH VARSHNEY SIR","Reasoning By Piyush Varshney"],[61,2,"2x7GdSIsNTg","🔥 Analogy – New Pattern One Shot 🔥🎯 Complete Class | By Piyush Sir","Reasoning By Piyush Varshney"],[62,2,"8zOWO_loKZk","SSC CGL 2026 | SSC CGL Reasoning Coding And Decoding | Coding Decoding By Piyush Varshney | Class #3","Reasoning By Piyush Varshney"],[64,2,"V-Z_USTfbW8","🔥 Ranking – New Pattern One Shot 🔥🎯 Complete Class By Piyush Sir","Reasoning By Piyush Varshney"],[66,2,"6RHVWvcQnqc","REASONING BOOK WITH PIYUSH VARSHNEY || CHAPTER-24 || VENN DIAGRAM (वेन आरेख) ||SOL-1","Reasoning By Piyush Varshney"],[69,2,"dZv4EJURMzw","SSC 2025 प्रथम बैच | Reasoning Counting Figures Class For SSC | Reasoning Class By Piyush Varshney","Reasoning By Piyush Varshney"],[60,1,"jdqYBRxumHE","🎯 Number Series Tricks, Concepts, Shortcuts & PYQs | Reasoning Classes by Ramesh Sir","Ramesh Sir Maths Class"],[62,1,"QHrabIShGQI","Coding Decoding classes in telugu | Part - 1 | Reasoning tricks | CJS Academy","CJS Academy"],[66,1,"jkcof042tbg","Reasoning | Class-27 | Venn diagrams | in Telugu","41 days"],[67,1,"tsmrUHF2QFY","Reasoning - Mirror Images Basics in Telugu | SSC CGL | RRB | LTX Classes |","LTX IAS Classes"],[68,1,"okjrB9PjC6s","Paper Cutting & Folding I Reasoning Tricks in Telugu I Useful to NMMS, NTSE & All Exams I Ramesh Sir","Ramesh Sir Maths Class"],[69,1,"6NLAKDPMM0w","ఫిగర్‌లో ట్రయాంగిల్స్ 4? తప్పు! 🔥 Counting Triangles | Counting Figures Reasoning Tricks in Telugu","ElevateX Prep - Competitive Exam Prep in Telugu"],[61,0,"t7zRboobwAA","Non Verbal Analogy - Tricks & Shortcuts for Placement tests, Job Interviews & Exams","CareerRide"],[62,0,"wwN3mJ-b4FY","Coding and Decoding - Tricks & Shortcuts for 2026 - 2027 Placement tests, Job Interviews & Exams","CareerRide"],[64,0,"eqAv6kLEJIk","Order and Ranking -Tricks & Shortcuts for Placement tests,Job Interviews & Exams | Logical Reasoning","CareerRide"],[68,0,"uwhTAYEeZiw","Paper Folding & Paper Cutting - 1 Simple Technique (Examrace - Dr. Manishika) | NTSE | Aptitude","Examrace (UPSC, NET, NCERT, ICSE ...)"],[73,2,"UcSh5Is8XNM","SSC CGL 2026: Indus Valley Civilization | Don't Skip This Class","PARMAR CLIPS"],[74,2,"J7QAzZyF56w","RRB NTPC GK HOT TOPIC 2026 | MAURYAN DYNASTY | ANCIENT HISTORY BY PARMAR SIR | PARMAR SSC CLIPS","PARMAR CLIPS"],[77,2,"Vc3tDvULznI","MODERN HISTORY FOR SSC | INDIAN NATIONAL CONGRESS | FRB BY PARMAR SSC","PARMAR SSC"],[80,2,"6LjqpYTs-UA","INDIAN RIVERS | GEOGRAPHY | SSC STENO GK HOT TOPICS 2026 | PARMAR SIR","PARMAR CLIPS"],[85,2,"7To0HgESH8c","Stop Memorizing..! Understand FUNDAMENTAL RIGHTS Forever.","PARMAR CLIPS"],[86,2,"q8xYxFN2ejo","POLITY FOR SSC EXAMS 2025 | PARLIAMENT | FRB 2.0 BY PARMAR SIR","PARMAR SSC"],[89,2,"QrJPCY6GxlM","MOTION | SSC PHYSICS LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR","PARMAR SSC"],[91,2,"DZIgrznRLFE","SCIENCE FOR SSC EXAMS 2025 | ATOM & ITS STRUCTURE | FRB 2.0","PARMAR SSC"],[92,2,"PSoL_URbbrk","CELL | BIOLOGY LEC-1 | PARMAR GK 4.0 | SSC GK BY PARMAR SIR","PARMAR SSC"],[94,2,"XXF-tqWeR98","CLASSICAL DANCES OF INDIA | SSC STATIC GK | SSC GD HOT TOPIC | CGL & CHSL MAINS • MTS • RRB NTPC","PARMAR CLIPS"],[73,1,"zhvs33X9FfU","Indus Valley Civilization Complete Class | Indian History | AP/TG SI & PC 2026 | Ancient Indian","Chandan Logics - TELUGU"],[74,1,"AOOIkLdkFTY","#6|| MAURYA EMPIRE 🔥 || ANCIENT HISTORY IN TELUGU || ALL SSC & RRB PYQs || ALL COMPETITIVE EXAMS ||","Sujitha mam Classes"],[77,1,"r5VhetOn6TM","Indian National Movement – Gandhian Phase | Complete Indian History in Telugu | SSC, RRB, Police","Chandan Logics - TELUGU"],[80,1,"Lfiro_0mIOA","Indian Geography | Peninsular River System in India | Concept to Question | SSC CGL | River System","Chandan Logics"],[85,1,"juABQq90V1U","🔥 Indian Polity ( భారత రాజ్యాంగం ) Fundamental Rights, DPSP &  Fundamental Duties for All Exams 🔥","Chandan Logics - TELUGU"],[86,1,"gi0t3RtPhZ8","Parliamentary System in India Complete Lecture | Indian Polity ( భారత రాజ్యాంగం )","Chandan Logics - TELUGU"],[89,1,"x0VasErsLYI","జడత్వం  | Inertia - Newton's First Law of motion | Laws of Motion | Physics Class 11","Studious Telugu"],[91,1,"BWTm0l_Ux6c","Atomic Structure introduction in Telugu | పరమాణు నిర్మాణం | Chemistry classes in Telugu","Sreedhar's CCE - SSC & RAILWAY For Telugu Students"],[92,1,"zz3_ltJMlLE","General Science - Biology | Part 1| Telugu | For All Govt Exams |బయాలజీ స్కోర్ పెంచే మాస్టర్ సిరీస్!","Jayanth Tutorials"],[86,0,"hSwAcKKhyi4","How Does the Indian Parliament Function? | Indian Polity | Praveen Mishra | StudyIQ","StudyIQ IAS: English"],[91,0,"nfHoNaqe0lo","NCERT Science Class 9 Chapter 3 | Rahul Saigaonker l StudyIQ IAS English","StudyIQ IAS: English"],[92,0,"OhbOwKOvxWM","NCERT Science Class 9 Chapter 5 | Rahul Saigaonker l StudyIQ IAS English","StudyIQ IAS: English"],[94,0,"am5nP3dGD0U","SANSKRITI : THE SERIES OF ART & CULTURE FOR UPSC  | StudyIQ IAS English","StudyIQ IAS: English"],[101,2,"iGzyCEzuqtM","Day-4 कम्प्यूटर मेमोरी 🔥CET 2026 Computer Class || CET Computer Class By Rakesh Saini Sir","The Exam World"],[104,2,"4sc31A5M8B4","Computer Keyboard in Hindi | Keyboard All Keys Details | Computer Basic Course |On Screen Keyboard-4","Gyanyagya"],[105,2,"YHSLkNzLuqc","Microsoft Word Tutorial (हिंदी) - Complete MS-Word Tutorial for Beginners","Learn More"],[106,2,"x2mo2wF1Z0A","Excel Basic Formulas & Functions Beginners ke liye Full Tutorial (Hindi)","GULAB GURU"],[107,2,"yt9fw5rekJw","MS PowerPoint Complete Basics in Hindi | Computer Class for Beginners | PPT for Exams","SHREERAM CLASSES BIKANER"],[110,2,"s9z0gCxL_Ss","🔥 Computer Network & Internet One Shot | Networking Data Communication Computer By Labh Singh Nain","LSN Computer"],[112,2,"jLjHJPw6FQk","Home Row+Upper Row Practice|| अब टाइपिंग का सारा डर खत्म || टाइपिंग सीखे शुरू से by Rakesh sir","Dausa Computer Wala"],[104,1,"NStw4FCnElM","Computer Basic Shortcut Keys in Telugu | Computer Class, 22 | Keyboard Shortcuts in Telugu","Shiva Tutorials"],[105,1,"7CvFCXTc6KI","Ms-Word 2023 Tutorial in Telugu ( తెలుగులో ) || Learn Basic to Adv Ms-Word in Telugu 3 Hour's ||","Computers adda"],[106,1,"C2ns6cU4_HE","Excel Basic Formulas In Telugu | MS Office In Telugu | 7Hills","7 Hills"],[107,1,"tvWPPTws8VQ","PPT Introduction | Unit-1 | Video-1 | #ppt Tutorials in Telugu | #TeluguSoft","Telugu Soft"],[110,1,"nzp75BQsyfo","Computer Networks Full Course in Telugu | Networking tutorial in telugu | 6 Hours One Shot","College Coders"],[112,1,"5ucna_Cxw98","Typing Class 1 | Typing Course in Telugu | Typing Tutorial in Telugu | Keyboard Typing in Telugu","Shiva Tutorials"],[101,0,"fpnE6UAfbtU","Registers and RAM: Crash Course Computer Science #6","CrashCourse"],[104,0,"DALQ7XR1Yv4","Top Windows 10 Shortcut Keys","Kevin Stratvert"],[105,0,"5Im87VPQZ_0","Microsoft Word Tutorial for Beginners","Kevin Stratvert"],[106,0,"Y8xhrUa3KH4","Excel Formulas and Functions | Full Course","Kevin Stratvert"],[107,0,"l5Ij7nUy9UQ","PowerPoint Tutorial for Beginners","Kevin Stratvert"],[110,0,"MwxMsaFFycg","IP addresses and DNS | Internet 101 | Computer Science | Khan Academy","Khan Academy"],[112,0,"gfFHkqJZ7so","Touch Typing: Home Row Essentials (Lesson 1)","Anson Alexander"],[116,2,"gF8Evv_JO7U","प्रसरण एवं मानक विचलन | Variance & Standard Deviation | Statistics (सांख्यिकी) | By Gautam sir","TANDAV CLASSES"],[118,2,"42OSuVeVM_c","Chapter -3 Statistical Methods in Hindi | Least Squares, Correlation & Regression | AIML SEM-3","IGNOU MCA & Gpm Maths"],[119,2,"w4B_S_DFqfg","Conditional Probability | By GP Sir","Dr.Gajendra Purohit"],[121,2,"LCOkKBUFvS8","Statistics:Data Collection and Sampling Techniques:  Urdu  / Hindi","Saima Academy"],[116,1,"Lc79W9d92ZU","Complete Statistics Course in Telugu | 6 Hours Full Course for Data Analytics & Data Science","saikiranudayana"],[119,1,"e8sdgF5pwdI","Probability - One Shot | JEE + EAPCET 2027 Maths | AP & TG Class 11 & 12 | HVS 3.0 | Pawan Sir","Vedantu Telugu"],[116,0,"HvDqbzu0i0E","Statistics: Standard deviation | Descriptive statistics | Probability and Statistics | Khan Academy","Khan Academy"],[118,0,"ROpbdO-gRUo","Correlation and causality | Statistical studies | Probability and Statistics | Khan Academy","Khan Academy"],[119,0,"6xPkG2pA-TU","Calculating conditional probability | Probability and Statistics | Khan Academy","Khan Academy"],[121,0,"be9e-Q-jC-0","Sampling: Simple Random, Convenience, systematic, cluster, stratified - Statistics Help","Dr Nic's Maths and Stats"],[130,2,"YiW_kZwn28c","Journal Entries Class 11 | Part 1 How to Record Transactions | Accountancy | CA Parag Gupta","CA Parag Gupta"],[131,2,"ACAc7_9ldZw","Trial Balance One Shot | Making Trial Balance from Ledger | Start to End | in Hindi | Account","Accounts Funda"],[132,2,"c4qb_W-Ama0","Bank Reconciliation Statement Full Course | BRS One Shot ✅  | Basic To Advance  | In Hindi","Accounts Funda"],[143,2,"WEdESDw8rTQ","Demand & Supply | मांग एवं पूर्ति | SSC CGL/CHSL | Theory + MCQs","Allrounder GS"],[144,2,"8xxOLIELqU0","12th-Economics (Hindi), Price Elasticity of Demand[Percentage Method] मांग की लोच","The Mentor : Ravi Kashyap Sir"],[149,2,"wAtl-kqCFIg","Class 03 | राष्ट्रीय आय – अर्थ एवं अवधारणाएं | GDP, GNP, NDP, NNP Explained (Hindi)","The Economics Guru"],[153,2,"lOZBnfGx9ak","Class 12 Economics Chapter-5 मुद्रा और बैंकिंग (Money And Banking) Part-1 In Hindi By Prashant Sir","RSSP (Roshan Sah Study Point)"],[130,1,"yi24ls8HcIU","Journal entries and Ledger Postings| CA Sampath Kumar | తెలుగు","Sampath Classes - Hyd"],[131,1,"WR-Ia2kyC8s","Introduction of Trial Balance  (Part 1) | In Telugu | By Sriram Ca Academy| Subbu","Subbu's Accounting classes"],[132,1,"Z0m-cjRj-JU","1. Bank Reconciliation Statement - Introduction In Telugu","Accounts In Telugu By Prof Devika Bhatnagar"],[149,1,"upHscR5Zcqw","L2: National Income (Part 1) | Indian Economy Free Classes | UPSC | APPSC | TGPSC","Tara IAS - Sairam Sampatirao Education"],[148,1,"he-CzZCBKf4","Indian Economy Complete Marathon 2026 | Telugu | Full Syllabus in One Video | For All Govt Exams!","Jayanth Tutorials"],[130,0,"Y-_Q3rANyxU","How JOURNAL ENTRIES Work (in Accounting)","Accounting Stuff"],[131,0,"1P40YL7378I","What is a Trial Balance?","Accounting Stuff"],[132,0,"zhmO3DM3YiY","How To Do A Bank Reconciliation (EASY WAY)","Accounting Stuff"],[143,0,"aH_XC6EAzXE","Y1 3) Demand and the Demand Curve","EconplusDal"],[144,0,"nOlOf_KEnrw","Y1 10) Price Elasticity of Demand - PED","EconplusDal"],[149,0,"2IOGqrsWoMc","National Income","NCERT OFFICIAL"],[58,0,"J1tdSLAycpc","How to Improve Your English Reading Skills - 4 Steps to Improve Now!","Oxford Online English"],[51,0,"zx2tLg0NVpg","6 Minute Vocabulary: How to use antonyms","BBC Learning English"],[73,0,"n7ndRwqJYDM","Indus Valley Civilization: Crash Course World History #2","CrashCourse"],[89,0,"kKKM8Y-u7ds","Newton's Laws: Crash Course Physics #5","CrashCourse"],[66,0,"XVXN6DBD4z8","Representation of sets using Venn diagram | Sets | TG Grade 10 | Math | Khan Academy","Khan Academy India - English"],[31,0,"1YuVXT1YwXU","100 English phrases pronunciation and vocabulary lesson","English with Lucy"],[40,1,"6rXoxkAb75U","English Tenses Basics Class-1 for SSC CGL CHSL CPO STENO GD Constable by Sreenivasulu Reddy Sir","EVEREST COACHING POINT"],[74,0,"P0zrLZrlyko","Chandragupta, Ashoka and the Maurya Empire  | World History | Khan Academy","Khan Academy"],[85,0,"xw8HSfVgA_k","Importance Of Fundamental Rights In A Democracy | Class 9 | Learn With BYJU'S","BYJU'S"],[113,0,"noFH14HA0k0","How to Type Faster","Howcast"],[36,0,"ryRu8zFCKZE","Articles - 6 Minute Grammar","BBC Learning English"],[65,0,"LRdLhfDupMU","Blood Relations - Tricks & Shortcuts for 2026 - 2027 Placement tests, Job Interviews & Exams","CareerRide"]]
+const linkedLessons=[0,1,7,8,8,0,1,8,8,8,0,1,8,8,10,10,40,40,45,45,34,34,36,40,32,31,63,65,70,70,65,65,63,63,65,80,86,86,84,73,79,80,86,99,99,99,99,99,99,112,112,112,112,115,115,119,126,114,115,115,115,129,129,142,143,129,143,129,128,143]
+const unitGroups=[
+[[4,"Number basics"],[6,"Factors & multiples"],[14,"Arithmetic"],[20,"Algebra, geometry & data"],[29,"Further applications"]],
+[[32,"Words & sounds"],[39,"Parts of speech"],[46,"Grammar in context"],[50,"Sentence correction"],[55,"Vocabulary"],[58,"Reading & comprehension"]],
+[[62,"Patterns & codes"],[65,"Position & relationships"],[69,"Visual reasoning"],[72,"Puzzles & judgement"]],
+[[78,"History"],[83,"Geography"],[88,"Polity & economics"],[93,"General science"],[98,"Culture & public affairs"]],
+[[104,"Hardware & operating systems"],[107,"Office applications"],[111,"Internet & security"]],
+[[113,"Keyboard skills"]],
+[[117,"Descriptive statistics"],[120,"Relationships & probability"],[124,"Sampling & inference"],[127,"Distributions & indices"]],
+[[132,"Accounting foundations"],[140,"Financial statements"],[147,"Public finance & microeconomics"],[155,"Indian economy"]]]
+const courseNames=['Mathematics','English','Reasoning','General awareness','Computer knowledge','Typing & DEST','Statistics','Finance & economics']
+const tints=['#e5e1ff','#ffead3','#d6f1ea','#dceaff','#ffe1e8','#faebc4','#d9eafa','#e6efcf']
+const paints=['#8064ee','#fe8858','#28b591','#468bec','#ee6d8f','#e6a22e','#3688ab','#79a638']
+const iconUI={book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',play:'M3 5h18v14H3zM10 9l5 3-5 3Z',go:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',search:'M16 16l5 5 M18 10.5a7.5 7.5 0 1 1-15 0a7.5 7.5 0 1 1 15 0',moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',tick:'M4 12l5 5L20 6',clock:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M12 7v5l3 2',pencil:'M4 16L16 4l4 4-12 12H4zM13 7l4 4',flag:'M5 21V4q4-2 8 0t7 0v10q-4 2-8 0t-7 0',bars:'M4 6h16M4 12h16M4 18h16'}
+const ui=i=>svg(iconUI[i])
+const swLogo='<svg viewBox="0 0 38 38" width="36" aria-hidden="true"><rect x="0" width="38" height="38" rx="12" fill="#5947df"/><path d="M7 28v-7h7v-7h7V7h9v7h-7v7h-7v7z" fill="white"/><circle cx="26.5" cy="25" r="3.2" fill="#ffda70"/></svg>'
+
+function draw(s){
+ let ink='#262642',a=paints[s],paper='#fffef4',sun='#ffce50',g=(p,f='none')=>`<path d="${p}" fill="${f}"/>`,r=(x,y,w,h,d,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${d}" fill="${f}"/>`,circ=(x,y,d,f)=>`<circle cx="${x}" cy="${y}" r="${d}" fill="${f}"/>`,rep=(n,cb)=>Array.from({length:n},(_,i)=>cb(i)).join(''),rotate=(q,h)=>`<g transform="rotate(${q} 90 66)">${h}</g>`,spark=(x,y)=>`<path transform="translate(${x} ${y})" d="M0-9Q1 0 8 0Q0 1 0 9Q-1 0-8 0Q0-1 0-9Z" stroke-width="1.7" fill="${paper}"/>`
+ let image=[
+ ()=>rotate(-14,r(37,20,65,88,9,ink)+r(37,16,65,88,9,a)+r(46,25,47,18,3,paper)+g('M76 30l5 8m0-8-5 8m-13-4h7m-3-4v8')+rep(9,j=>r(46+j%3*17,51+Math.floor(j/3)*16,12,10,3,j===8?sun:paper)))+rotate(10,g('M97 108V38l60 70Z M111 94V73l18 21Z',sun).replace('<path','<path fill-rule="evenodd"')+g('M107 108v-5m10 5v-5m10 5v-5m10 5v-5')),
+ ()=>rotate(-6,g('M29 39h119v67H29Z',a)+g('M34 29q28-9 55 5 28-14 54-5v70q-26-6-54 3-29-9-55-3Z',paper)+g('M89 34v68M44 76h34M44 85h27M100 47h32M100 57h24M100 67h30M100 77h18')+`<text x="42" y="66" stroke="none" fill="${ink}" font-family="Georgia" font-size="31" font-weight="bold">Aa</text>`)+rotate(28,r(119,-4,13,71,3,sun)+g('M119 65l6 14 7-14Z',paper)+g('M119 7h13m-6 3v48')),
+ ()=>rotate(-9,g('M48 31h30c-9-24 23-24 15 0h30v31c24-11 24 24 0 14v30H93c9-24-23-24-15 0H48V76c-24 10-24-25 0-14Z',a)+g('M48 62h16c-6-19 21-19 15 0h14v15c22-9 22 19 0 13v16H78c7-22-20-22-15 0H48V76c-24 10-24-25 0-14Z',sun)+g('M93 62h30M93 31v11c-23-7-23 17 0 13v7'))+g('M129 20l6-10m2 18 12-5'),
+ ()=>g('M88 95v13H66q-7 0-7 6h65q0-6-8-6H96V95',sun)+rotate(22,g('M91 8a48 48 0 0 1 0 96')+circ(91,56,40,a)+g('M61 30l13 6 5 10 10 3-3 10 11 7-3 12-6 9-4-13-11-10 3-9-13-4-9-11ZM92 20l9 10 9-3 10 8-12 9-2 10 8 5 7-5 6 10-7 12-7-7-9-3-8-15-5-2 6-13-11-8Z','#72d7a5')+g('M91 8v8m0 80v8')),
+ ()=>r(34,18,112,78,8,ink)+r(34,15,112,75,8,a)+r(41,22,98,58,4,paper)+g('M34 90l-16 14v5h144v-5l-16-14ZM18 104h144',paper)+g('M75 91l-5 8h40l-4-8',a)+g('M52 38h67M52 48h32M52 58h25')+g('M95 46l6 30 8-9 8 10 7-7-9-9 10-4Z',sun),
+ ()=>rotate(-10,r(22,36,136,70,9,ink)+r(22,31,136,70,9,a)+rep(24,i=>r(29+i%8*15.7,39+Math.floor(i/8)*15,12,11,3,paper))+r(55,84,71,10,3,paper)+g('M87 20V8M75 22l-6-11m30 10 7-11')),
+ ()=>g('M26 104h126')+r(37,66,23,38,4,paper)+r(73,50,23,54,4,sun)+r(109,32,23,72,4,a)+g('M35 45L69 26l16 8 31-21m-12 1 12-1-4 12'),
+ ()=>rotate(-7,r(28,28,112,73,9,ink)+r(28,23,112,73,9,a)+r(35,31,98,57,5,paper)+circ(84,59,20,a)+g('M44 44h11M110 77h13'))+circ(128,85,25,sun)+`<text x="118" y="95" font-size="30" stroke="none" font-weight="bold" fill="${ink}">₹</text>`
+ ][s]()
+ return `<svg class="drawing" viewBox="0 0 180 126" aria-hidden="true"><ellipse cx="90" cy="111" rx="58" ry="6" fill="#292b5415"/><g fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${image}${spark(18,24)}${spark(159,55)}${circ(153,16,3.5,sun)}</g></svg>`
+}
+function desk(){
+ return `<svg class="desk" viewBox="0 0 400 210" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" stroke="#252345">
+ <ellipse cx="215" cy="187" rx="147" ry="11" stroke="none" fill="#372998"/>
+ <path d="M2 154C120 151 74 48 115 63s-45 64-34 4Q89 25 162 30" stroke="#ddd9ff" fill="none" stroke-dasharray="4 7" stroke-width="2"/>
+ <path d="M143 23l71-12-39 44-6-18Z" fill="#ffdb65"/><path d="M169 37l45-26-36 30-3 14" fill="#ff9984"/>
+ <g transform="rotate(12 310 123)"><rect x="294" y="45" width="43" height="123" rx="10" fill="#ff9663"/><path d="M315 51c0-49 54-29 23 20" fill="none"/></g>
+ <path d="M109 152h190q18 17 0 35H109q-18-17 0-35Z" fill="#77dcc9"/>
+ <path d="M307 158H158q-10 11 0 22h149q-11-12 0-22Z" fill="#fffbee"/><path d="M168 166h129m-114 7h116" stroke="#aaa5b9" stroke-width="1.8"/>
+ <path d="M100 126h188q16 15 0 29H100q-17-16 0-29Z" fill="#ffcc51"/><path d="M94 131h151q10 10 0 19H94q9-10 0-19Z" fill="#fffbee"/>
+ <path d="M136 119l-20-50q50-9 89 16 39-25 92-16l-16 50-72 15Z" fill="#e2dcff"/>
+ <path d="M101 93q60-5 104 16 47-23 106-16l-16 34q-55-5-89 8-36-13-89-7Z" fill="#ff8c77"/>
+ <path d="M105 80q49-7 100 12 49-21 97-12l-16 41q-44-7-81 10-46-17-83-10Z" fill="#fffcee"/>
+ <path d="M118 61q41-10 87 19 40-29 89-20l-14 53q-36-8-75 18-38-23-74-18Z" fill="#fffdf3"/><path d="M205 80v51m-71-57q33 0 56 13m-53-2q24-2 52 12m-49-2q18-1 40 8m40-15q24-16 59-16m-58 27q20-14 55-15m-49 22q19-10 37-11" fill="none"/>
+ <path d="M236 106v39l12-10 11 5-1-42Z" fill="#fb8064"/>
+ <g transform="rotate(30 314 121)"><rect x="304" y="57" width="19" height="101" rx="3" fill="#ffd258"/><path d="M304 154l10 25 9-25Z" fill="#fff4d4"/><path d="M311 172h6l-3 7Z" fill="#272545"/><rect x="304" y="49" width="19" height="18" rx="4" fill="#ff8b99"/><path d="M304 67h19v9h-19Z" fill="white"/><path d="M313 77v76"/></g>
+ <path d="M69 96q12-1 14-15 1 14 13 15-12 2-13 15-2-13-14-15ZM254 28q10 0 12-13 2 13 12 13-10 1-12 13-2-12-12-13ZM349 146q10 0 12-13 2 13 12 13-10 1-12 13-2-12-12-13Z" fill="#ffdf7d" stroke="none"/>
+ </g></svg>`
+}
+
+
+const filmBank=[...resources.map((x,i)=>[linkedLessons[i],languages.indexOf(x[1]),x[4].split('v=')[1],x[3],x[2]]),...curated].sort((a,b)=>a[0]-b[0])
+const studioList=(s,l)=>filmBank.filter(([i,k,code],j)=>lessons[i][0]===s&&l===k&&code&&filmBank.findIndex(v=>v[2]===code&&v[1]===l&&lessons[v[0]][0]===s)===j)
+const videoLabel=t=>t.replace(/[🔥🎯🚨👇📌]/gu,'').split(/\s*[|]+\s*/).filter(x=>x.trim().length>=10)[0]?.trim()||t
+const minutes=v=>Math.round(v/60)
+function subjectTile(s,dest='Subject'){
+ let total=by(s).length,info=dest==='Lectures',list=s===0?planSections.flatMap(c=>courseTracks(c)).map(x=>x[0]):studioList(s,D.sub[s]??D.lang).map(x=>x[2]),a=info?list.filter(videoDone).length:count(s)
+ return `<article class="subTile" style="--tint:${tints[s]};--paint:${paints[s]}">
+ <button class="openTile" onclick="go('${dest}',${s})"><span class="subArt">${draw(s)}<span>${ui('go')}</span></span>
+ <span class="tileTitle">${courseNames[s]}</span><small>${info?`${list.length} classes · ${langs[D.sub[s]??D.lang]}`:`${total} lessons · ${a} mastered`}</small></button>
+ ${info?`<div class="subFoot">${a} watched ${ui('play')}</div>`:`<div class="subFoot">${link(ui('play')+' Videos','Lectures',s,'ghost')}${s===5?link(ui('pencil')+' Type','Typing lab',0,'ghost'):link(ui('pencil')+' Practice','Practice',s,'ghost')}</div>`}</article>`
+}
+function studioHome(){
+ let i=nexts()[0]??D.last
+ if(D.pref.includes(lessons[D.last][0])&&!done(D.last))i=D.last
+ let s=lessons[i][0],v=minutes(D.time[day()]||0),pct=Math.min(100,Math.round(v*100/(D.hours*60||60))),start=!D.log.length&&!D.tests.length&&!D.last
+ return `<div class="headline"><h1>Study dashboard</h1><span class="date">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+ <div class="intro"><section class="banner">${desk()}<div><span class="kicker">${start?'First lesson':'Continue learning'} &nbsp; / &nbsp; ${courseNames[s]}</span><h2>${esc(lessons[i][1])}</h2>
+ ${link((start?'Start learning':'Resume lesson')+ui('go'),'Lesson',i,'paperBtn')}</div></section>
+ <section class="progressBox"><div class="circle" style="--pct:${pct}%"><b>${pct}%</b></div><div><strong>Daily goal</strong><small>${v} of ${Math.round(D.hours*60)} minutes</small>${link('View progress '+ui('go'),'Progress',0,'ghost')}</div></section></div>
+ <div class="headline"><h2>My subjects</h2>${link('All video classes '+ui('go'),'Video library',0,'ghost')}</div><div class="subGrid">${subjects.slice(0,6).map((_,s)=>subjectTile(s)).join('')}</div>
+ <div class="headline"><h2>Post-specific papers</h2>${link('Exam guide '+ui('go'),'Exam guide',0,'ghost')}</div><div class="subGrid">${subjectTile(6)+subjectTile(7)}</div>
+ <div class="grid lower"><div class="card"><h3>Study activity</h3>${chart()}</div><div class="card"><h3>Revision queue</h3><p>${due().length?due().length+' topics ready to review':'Finish a practice set to schedule your next review.'}</p>${link('Open revision →','Revision')}</div></div>`
+}
+function libraryHome(){
+ return `<div class="headline"><h1>Video classes</h1>${link('My subjects '+ui('go'),'Dashboard',0,'ghost')}</div><p>Choose a subject to see its classes in study order. Change the language inside the subject.</p><div class="subGrid">${subjects.map((_,s)=>subjectTile(s,'Lectures')).join('')}</div>`
+}
+function courseTop(s,video=false){
+ let l=D.sub[s]??D.lang
+ return `<div class="crumb">${link(video?'Video classes':'My subjects',video?'Video library':'Dashboard',0,'ghost')} <span>/</span> ${courseNames[s]}</div>
+ <div class="subHero" style="background:${tints[s]}"><div><span class="kicker">${s>=6?'Post-specific paper':s===5?'Skill test':'SSC CGL'}</span>
+ <h1>${courseNames[s]}</h1><span>${video?(s===0?'26 chapters · 266 models':studioList(s,l).length+' classes · '+langs[l]):count(s)+' of '+by(s).length+' lessons mastered'}</span></div>${draw(s)}</div>
+ <div class="tabline">${link(ui('book')+' Lessons','Subject',s,!video?'chosen':'')}${link(ui('play')+' Videos','Lectures',s,video?'chosen':'')}${s===5?link(ui('pencil')+' Type','Typing lab'):link(ui('pencil')+' Practice','Practice',s)}${!s?mathButton('Models',0,''):''}</div>`
+}
+function languageSelect(s,l){
+ return `<div class="language">${langs.map((x,i)=>btn(x,`setMedium(${s},${i})`,l===i?'chosen':'')).join('')}</div>`
+}
+function setMedium(s,k){D.sub[s]=k;save();render()}
+function studioSubject(){
+ let s=arg,l=D.sub[s]??D.lang,all=by(s),first=all.find(i=>!done(i))??all[0]
+ return courseTop(s)+`<div class="headline"><h2>Course outline</h2>${languageSelect(s,l)}</div><div class="studioSplit"><section>`+
+ unitGroups[s].map(([end,t],j)=>{
+ let items=all.filter(i=>i<=end&&i>(unitGroups[s][j-1]?.[0]??-1))
+ return `<details class="unit" ${items.includes(first)?'open':''}><summary><span class="unitNo">${String(j+1).padStart(2,'0')}</span>${t}<small>${items.filter(done).length}/${items.length}</small></summary>`+
+ items.map(i=>`<div class="lessonRow">${link(`<small>${done(i)?'✓':String(all.indexOf(i)+1).padStart(2,'0')}</small> <span>${esc(lessons[i][1])}</span>`,'Lesson',i,'ghost')}${filmFor(i,l).length?btn(ui('play')+' Watch',`jumpFilm(${i},${l})`,'ghost'):''}${link('Open '+ui('go'),'Lesson',i,'ghost')}</div>`).join('')+'</details>'
+ }).join('')+`</section><section><div class="card"><small class="kicker">Next lesson</small><h3>${esc(lessons[first][1])}</h3><p>${esc(lessons[first][2].split('. ')[0])}</p>${link('Open lesson '+ui('go'),'Lesson',first,'primary')}</div>
+ ${s===0?`<div class="card"><h3>Maths by model</h3><p>Follow the 120-day chapter order, or choose a specific problem type.</p>${courseNav()} ${paperJump()}</div>`:''}</section></div>`
+}
+function filmFor(i,l){return studioList(lessons[i][0],l).filter(x=>x[0]===i)}
+function jumpFilm(i,l){
+ const s=lessons[i][0],v=filmFor(i,l)[0]
+ D.sub[s]=l
+ if(v){D.nowFilm??={};D.nowFilm[s+'-'+l]=v[2]}
+ save();go('Lectures',s)
+}
+function playVideo(el,code,sec){
+ if(!/^[a-zA-Z0-9_-]{11}$/.test(code))return
+ document.querySelectorAll('.stream').forEach(elem=>{elem.replaceChildren();elem.previousElementSibling.hidden=false})
+ let f=document.createElement('iframe')
+ f.src='https://www.youtube-nocookie.com/embed/'+code+'?autoplay=1&rel=0&start='+sec
+ f.title='YouTube lecture';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin'
+ el.hidden=true;el.nextElementSibling.append(f)
+}
+function lessonPlayer(v,s,label,time='',watch=true){
+ let [code,t,byline]=v,sec=time?time.split(':').reduce((a,b)=>a*60+Number(b),0):0
+ let action=watch?`<button class="ghost" onclick="toggleWatch('${code}',this)">${videoDone(code)?'✓ Watched':'Mark watched'}</button>`:''
+ return `<section class="film"><button aria-label="Play ${esc(t)}" class="cover" style="--tint:${tints[s]}" onclick="playVideo(this,'${code}',${sec})">${draw(s)}<span class="playDot">▶</span><span class="corner">${time?'Starts '+time:esc(courseNames[s])}</span></button><div class="stream"></div>
+ <div class="filmText"><small class="kicker">${esc(label)}</small><h3>${esc(t)}</h3><p>${esc(byline)}</p><div class="filmTools">${action}${readExternal('https://www.youtube.com/watch?v='+code+(sec?'&t='+sec+'s':''),'YouTube')}</div></div></section>`
+}
+function toggleWatch(code,b){
+ D.classDone??={};D.classDone[code]=!videoDone(code);save()
+ b.textContent=videoDone(code)?'✓ Watched':'Mark watched'
+ document.querySelectorAll('[data-video="'+code+'"]').forEach(v=>v.textContent=videoDone(code)?'✓':'▷')
+}
+function activeFilm(s,l,code){
+ D.nowFilm??={};D.nowFilm[s+'-'+l]=code;save();render()
+ $('movie')?.scrollIntoView({block:'start'})
+}
+function narrowList(el){
+ let n=0
+ for(let b of el.closest('.queue').querySelectorAll('.chapterVideo')){b.hidden=!b.textContent.toLowerCase().includes(el.value.toLowerCase().trim());if(!b.hidden)n++}
+ $('noneFound').hidden=!!n
+}
+function studioLectures(){
+ let s=arg,l=D.sub[s]??D.lang
+ if(!s)return studioMath()
+ let list=studioList(s,l),j=list.findIndex(x=>x[2]===D.nowFilm?.[s+'-'+l])
+ if(j<0)j=Math.max(0,list.findIndex(x=>!videoDone(x[2])))
+ let [i,,code,t,author]=list[j],next=list[j+1]
+ return courseTop(s,true)+`<div class="headline"><h2>Video classes</h2>${languageSelect(s,l)}</div><div class="cinema">
+ <section id="movie">${lessonPlayer([code,t,author],s,'Class '+(j+1)+' of '+list.length+' · '+langs[l])}
+ <div class="row">${link('Read lesson','Lesson',i)}${s===5?link('Typing lab','Typing lab'):btn('Practise',`openBank(${i})`)}${next?btn('Next class '+ui('go'),`activeFilm(${s},${l},'${next[2]}')`,'primary'):''}</div>
+ <small>Playback needs internet. If a video is restricted here, open it on YouTube. The language follows the listing or channel.</small></section>
+ <section class="queue"><div class="qHead"><h3>Class list</h3><input type="search" aria-label="Search classes" placeholder="Search by topic or teacher" oninput="narrowList(this)"></div><div class="qScroll">${list.map(([m,,id,title,teacher],k)=>`<button class="chapterVideo ${j===k?'now':''}" onclick="activeFilm(${s},${l},'${id}')"><small>${String(k+1).padStart(2,'0')}</small><span><strong>${esc(lessons[m][1])}</strong><small>${esc(teacher)} · ${esc(videoLabel(title))}</small></span><b data-video="${id}">${videoDone(id)?'✓':'▷'}</b></button>`).join('')}<p id="noneFound" hidden>No matching classes.</p></div></section></div>`
+}
+function lessonFilms(i,l){
+ let clips=filmFor(i,l),s=lessons[i][0],c=s===0&&planSections.find(c=>c.i===i)
+ if(c)return `<div class="row">${mathButton('Watch '+esc(c.title)+' classes',-1-c.idx,'primary')}${courseNav()}</div>`
+ if(!clips.length)return link('Browse '+esc(courseNames[s])+' videos','Lectures',s,'ghost')
+ return `<details><summary>Video lessons · ${langs[l]} (${clips.length})</summary>`+clips.map(([,,id,t,name],k)=>lessonPlayer([id,t,name],s,'Related class '+(k+1))).join('')+'</details>'
+}
+
+
+function chapterUnit(c){
+ let seq=courseTracks(c)
+ return `<button class="chapterVideo" onclick="go('Maths models',${-1-c.idx})"><span class="unitNo">${String(c.idx+1).padStart(2,'0')}</span><span><strong>${esc(c.title)}</strong><small>${seq.length} ${seq.length===1?'class':'classes'} · ${c.lo<=266?'M'+c.lo+'–'+c.hi:'Extra topic'} · ${c.list.filter(lessonCompleted).length}/${c.list.length} complete</small></span>${ui('go')}</button>`
+}
+function studioMath(){
+ let l=courseLang(),c=planSections.find(x=>x.list.some(i=>!lessonCompleted(i)))??planSections[0],seq=courseTracks(c),vid=seq.find(v=>!videoDone(v[0]))||seq[0]
+ return courseTop(0,true)+`<div class="headline"><h2>Video classes</h2>${languageSelect(0,l)}</div><div class="cinema"><section>
+ ${lessonPlayer(vid,0,'Chapter '+(c.idx+1)+' · '+c.title)}
+ <div class="row">${mathButton('Study this chapter '+ui('go'),-1-c.idx,'primary')}${paperJump()}</div>
+ <details><summary>Warm-up · Fractions, powers & roots</summary>${starterFilms.slice(3*l,3*l+3).map((v,j)=>lessonPlayer(v,0,'Foundation '+(j+1))).join('')}</details>
+ <small>Follow the chapter order in your maths plan. Extra examples may be in another language.</small></section>
+ <section class="queue"><div class="qHead"><h3>26 chapters</h3><input type="search" aria-label="Find a model" placeholder="Find a chapter or model number" oninput="mathFind(this.value)"><div id="mathFound"></div></div><div class="qScroll">${planSections.map(chapterUnit).join('')}</div></section></div>`
+}
+function studioChapter(c){
+ let list=courseTracks(c),blocks=studyBlocks[c.idx],after=planSections[c.idx+1]
+ return `<div class="crumb">${courseNav()} / Chapter ${c.idx+1} of 26</div><div class="headline"><h1>${esc(c.title)}</h1>${languageSelect(0,courseLang())}</div>
+ <div class="cinema"><section>${list.map((v,i)=>i===0?lessonPlayer(v,0,'Class 1 of '+list.length+' · '+langs[courseLang()]):`<details><summary>Class ${i+1} · ${esc(v[2])}${videoDone(v[0])?' ✓':''}</summary>${lessonPlayer(v,0,'Class '+(i+1))}</details>`).join('')}
+ <small>Watch the classes in order. Choose a model for its worked example and practice questions.</small></section>
+ <section class="queue"><div class="qHead"><h3>${c.list.length===1?'Topic':'Models'} in this chapter</h3>${c.lo===c.hi?'':`<select aria-label="Priority" onchange="mathPriority=+this.value;render()">${opt(['All priorities','Priority 1','Priority 2','Priority 3'],mathPriority)}</select>`}</div><div class="qScroll">${blocks.map(([end,name,tip],j)=>{
+ let ids=c.list.filter(id=>id>(j?blocks[j-1][0]:0)&&id<=end&&(!mathPriority||priority(id)===mathPriority||c.lo===c.hi))
+ return ids.length?`<div class="unitHeading">${j+1} · ${esc(name)}</div>`+ids.map(id=>`<button class="chapterVideo" onclick="go('Maths models',${id})"><span><strong>${esc(mathName(id))}</strong><small>${lessonMarkers[id]?'Video at '+lessonMarkers[id][0][1]:'Video & example'}${priority(id)?' · Priority '+priority(id):''}</small></span><b>${lessonCompleted(id)?'✓':'▷'}</b></button>`).join(''):''
+ }).join('')||'<p>No models at this priority. Select All priorities.</p>'}</div></section></div>
+ <div class="headline" id="endClass"><h2>Chapter review</h2>${after?mathButton('Next · '+esc(after.title),-1-after.idx):''}</div><div class="grid">${chapterExam(c)+mathActions(-1-c.idx)}</div>`
+}
+function studioModels(){
+ return `<div class="headline"><h1>Maths by model</h1>${courseNav()}${paperJump()}</div><div class="card"><input style="width:100%" aria-label="Search maths models" placeholder="Try 52, ratio or chord" oninput="mathFind(this.value)"><div id="mathFound"></div></div><p>Models 1–266 follow the SIMPLICRACK plan by Jyotiprakash Mohanty. The four extra topics are unnumbered. Priority follows the plan.</p><div class="grid modelGrid">${planSections.map(chapterUnit).join('')}</div><br>${mathActions(0)}`
+}
+function studioClips(id){
+ let c=models[id].chapter,step=studyBlocks[c.idx].find(b=>id<=b[0]),clips=modelClips(id)
+ return `<p>${esc(step[2])}</p>${clips.map(([v,t],j)=>j?`<details><summary>Another explanation · ${esc(v[2])}</summary>${lessonPlayer(v,0,'Related example',t,false)}</details>`:lessonPlayer(v,0,t?'Worked example':'Related lesson',t,false)).join('')}<small>Examples may use another language. For a full class in ${langs[courseLang()]}, open the chapter.</small><br><br>`
+}
+function shellUI(){
+ let label=page==='Subject'?courseNames[arg]:page==='Lectures'||page==='Video library'||page==='Maths models'&&arg===998?'Video classes':page==='Dashboard'?'Dashboard':page
+ where.textContent=label
+ document.querySelector('header .search').innerHTML=ui('search')+'<span>Search lessons</span>'
+ $('menu').innerHTML=ui('bars')
+ document.querySelector('header [aria-label=Theme]').innerHTML=ui('moon')
+ let entries=[['Dashboard','Dashboard',menuList[0][1]],['Roadmap','Subjects',iconUI.book],['Video library','Video classes',iconUI.play],['Maths models','Maths models',icons[0]],['Study plan','Study plan',menuList.find(x=>x[0]==='Study plan')[1]],...menuList.filter(([x])=>!['Dashboard','Roadmap','Lectures','Maths models','Study plan'].includes(x)).map(([x,p])=>[x,x,p])]
+ side.innerHTML=`<button class="brand" onclick="go('Dashboard')">${swLogo} Stepwise</button><nav>`+entries.map(([x,n,path],i)=>([0,5,10].includes(i)?`<small>${({0:'Learn',5:'Training',10:'Resources'})[i]}</small>`:'')+link(svg(path)+n,x,0,(label==='Video classes'?x==='Video library':page==='Subject'?x==='Roadmap':page===x)?'on':'')).join('')+'</nav>'
+ let slug=page==='Subject'?'subject/'+arg:page==='Lectures'?'videos/'+arg:page==='Video library'?'videos':''
+ if(location.protocol.startsWith('http')&&slug&&page!=='Test'&&page!=='Results')history.replaceState(null,'',location.pathname+location.search+(slug?'#'+slug:''))
+ let cur=document.querySelector('.chapterVideo.now')
+ if(cur)cur.parentElement.scrollTop=cur.offsetTop-cur.parentElement.offsetTop-60
+}
+function studioRoute(){
+ const m=location.hash.match(/^#(videos|subject)(?:\/([0-7]))?$/)
+ if(m)go(m[1]==='subject'?'Subject':m[2]?'Lectures':'Video library',+m[2]||0)
+}
+
+
 let active=Date.now();for(let ev of ['keydown','pointerdown','scroll'])addEventListener(ev,()=>active=Date.now())
-setInterval(()=>{if(!document.hidden&&Date.now()-active<120000&&['Test','Lesson','Revision','Library','Typing lab','Maths models'].includes(page)){D.time[day()]=(D.time[day()]||0)+5;save()}},5000)
+setInterval(()=>{if(!document.hidden&&Date.now()-active<120000&&['Test','Lesson','Revision','Library','Typing lab','Maths models','Lectures','Subject'].includes(page)){D.time[day()]=(D.time[day()]||0)+5;save()}},5000)
 if('serviceWorker'in navigator&&location.protocol!='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 init()
 
@@ -1391,5 +1596,5 @@ function routeMath(){
 const match=location.hash.match(/^#maths(?:\/(-?\d+))?$/)
 if(match){let k=Number(match[1]||0);if(!k||k===998||k===999||models[k]||planSections[-1-k])go('Maths models',k)}
 }
-routeMath()
+routeMath();studioRoute();addEventListener('hashchange',studioRoute)
 addEventListener('hashchange',routeMath)
